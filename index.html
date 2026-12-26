@@ -514,7 +514,7 @@ p{margin:0;line-height:1.35}
 .hd .dextabs button{border-width:3px;background-color:#e6e2cf}.hd .dextabs button[aria-selected=true]{background-color:var(--ink)}
 
 .amadda-cr{position:absolute;left:0;right:0;bottom:max(6px,env(safe-area-inset-bottom));text-align:center;font:400 11px/1.4 system-ui,-apple-system,sans-serif;letter-spacing:0;color:#6b6258;opacity:.6;pointer-events:none;z-index:5}
-.screen:has(>.amadda-cr) .credit{bottom:26px}
+.screen:has(>.amadda-cr) .credit{bottom:26px}.screen:has(>.credit):has(>.amadda-cr){padding-bottom:50px}.screen:not(:has(>.credit))>.amadda-cr{position:static;margin-top:auto;padding-top:2px}
 </style>
 
 </head>
