@@ -96,3 +96,14 @@
 .hd .charrow{white-space:nowrap}.hd .charrow .info{font-size:15px}
 .hd #party-hint{background:#fffaf0;border-radius:8px;padding:2px 12px}
 .hd #s-shop>.small,.hd #s-shop>p{background:#fffaf0;border-radius:8px;padding:3px 14px;align-self:center}
+/* 보상 순간만 색이 진하다: 점령, 보스 격파, 새 친구 */
+.hd #s-result.win{background:repeating-conic-gradient(from 6deg at 50% 24%,#ffc52b 0 9deg,#ffb00f 9deg 18deg)}
+.hd #s-result.win h1{color:#fff;-webkit-text-stroke:11px #d8321f}
+.hd #s-result.win .stars{color:#ff8a00;-webkit-text-stroke:5px #26231f;paint-order:stroke fill}
+.hd #s-result .conf{position:absolute;top:-24px;height:14px;border:2px solid var(--ink);border-radius:2px;pointer-events:none;animation:conf 2.8s steps(14) infinite}
+@keyframes conf{to{transform:translateY(600px) rotate(560deg)}}
+@media (prefers-reduced-motion:reduce){.hd #s-result .conf{animation:none;display:none}}
+.hd #s-fire .center:has(.newone){background:repeating-conic-gradient(from 0deg at 50% 40%,#ff8f1f 0 10deg,#ffad2e 10deg 20deg)}
+.hd #s-fire .center:has(.newone) .reveal{color:#fff;-webkit-text-stroke:9px #c22a1c}
+.hd #s-fire .center:has(.newone) .small{color:#26231f;font-weight:700}
+.hd #s-result.win>*:not(.conf){position:relative;z-index:1}

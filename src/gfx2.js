@@ -51,13 +51,24 @@ const G2=(()=>{
   // ================= 배경 =================
   // 한 장을 크게(1920×1080) 그려 두고 매 프레임 붙인다. 그 위에 구름·눈·불씨 같은 움직임만 얹는다
   const BG={};
-  // 배경은 한 발 물러난다: 채도를 낮추고 흐리게. 땅만 또렷하게 남겨 발 디딜 곳이 보인다
-  const SOFT={sat:.6,wash:.3,blur:7}, NIGHT=new Set(['castle','ember','city','lab','storm','iron']);   // 어두운 곳은 더 들어 올린다
-  function soften(c,k){ const w=c.width,h=c.height,x=c.getContext('2d'), sharp=document.createElement('canvas'); sharp.width=w; sharp.height=h; const s=sharp.getContext('2d'); const dull=()=>{ x.save(); x.setTransform(1,0,0,1,0,0); x.globalCompositeOperation='saturation'; x.globalAlpha=SOFT.sat; x.fillStyle='#808080'; x.fillRect(0,0,w,h); x.globalCompositeOperation='source-over'; const v=VEIL[k]; x.globalAlpha=SOFT.wash+(NIGHT.has(k)?.16:0); x.fillStyle=v?mix(v[0],'#d8d2c8',.4):'#e4dcd6'; x.fillRect(0,0,w,h); x.restore(); };
-    dull(); s.drawImage(c,0,0); s.globalCompositeOperation='destination-in'; const g=s.createLinearGradient(0,(GROUND-14)*2,0,(GROUND+3)*2); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'#000'); s.fillStyle=g; s.fillRect(0,0,w,h);
-    let cur=c; const step=(a,b)=>{ const o=document.createElement('canvas'); o.width=a; o.height=b; const q=o.getContext('2d'); q.imageSmoothingEnabled=true; q.imageSmoothingQuality='high'; q.drawImage(cur,0,0,a,b); cur=o; }; step(w/2,h/2); step(w/4,h/4); step(w/(2*SOFT.blur),h/(2*SOFT.blur)); step(w/6,h/6); step(w/3,h/3);
-    x.save(); x.setTransform(1,0,0,1,0,0); x.imageSmoothingQuality='high'; x.drawImage(cur,0,0,w,h); x.drawImage(sharp,0,0); x.restore(); }
-  function bgOf(st){ const k=st.scene; if(BG[k])return BG[k]; for(const q in BG){ if(Object.keys(BG).length>1)delete BG[q]; } const [c,x]=mk(W,H,2); SCN=k; (SC[k]||SC.castle)(x,rng(k.length*97+k.charCodeAt(0)*13+7),st); soften(c,k); finishBg(x,k); return BG[k]=c; }
+  // 배경은 옅은 색연필 그림: 채도를 낮춰 도화지에 비스듬히 칠하고, 가장자리만 연필로 흐리게 딴다. 세기는 PEN으로
+  const PEN={sat:.5,wash:.3,base:.66,stroke:.42,vary:.055,line:.3,gap:1}, NIGHT=new Set(['castle','ember','city','lab','storm','iron']), VIVID={};
+  function pencilize(c,k,o){ const w=c.width,h=c.height,x=c.getContext('2d'), night=NIGHT.has(k), r=rng(k.length*31+7);
+    const small=document.createElement('canvas'); small.width=480; small.height=270; const s=small.getContext('2d',{willReadFrequently:true}); s.imageSmoothingQuality='high';
+    x.save(); x.setTransform(1,0,0,1,0,0); if(o.sat){ x.globalCompositeOperation='saturation'; x.globalAlpha=o.sat; x.fillStyle='#808080'; x.fillRect(0,0,w,h); } x.globalCompositeOperation='source-over'; if(o.wash){ const v=VEIL[k]; x.globalAlpha=o.wash+(night?.12:0); x.fillStyle=v?mix(v[0],'#e6e0d4',.45):'#ece5dc'; x.fillRect(0,0,w,h); } x.restore();
+    s.drawImage(c,0,0,480,270); const D=s.getImageData(0,0,480,270).data; const at4=(X,Y)=>{ X=X<0?0:X>479?479:X|0; Y=Y<0?0:Y>269?269:Y|0; return (Y*480+X)*4; };
+    // 연필로 딴 가장자리
+    const ln=s.createImageData(480,270),L=ln.data,Lm=(X,Y)=>{ const p=at4(X,Y); return D[p]*.3+D[p+1]*.59+D[p+2]*.11; }; for(let Y=1;Y<269;Y++)for(let X=1;X<479;X++){ const gx=Lm(X+1,Y)-Lm(X-1,Y),gy=Lm(X,Y+1)-Lm(X,Y-1),m=Math.sqrt(gx*gx+gy*gy),p=(Y*480+X)*4; L[p]=night?38:92; L[p+1]=night?34:82; L[p+2]=night?48:70; const u=Math.sin(X*1.7+Y*.9)*Math.sin(X*.31-Y*1.3); L[p+3]=m>7?Math.min(150,(m-7)*7)*(.65+.35*u):0; }
+    const base=document.createElement('canvas'); base.width=480; base.height=270; base.getContext('2d').drawImage(small,0,0); s.putImageData(ln,0,0);
+    x.save(); x.fillStyle=night?mix(VEIL[k]?VEIL[k][0]:'#8a80a0','#e8e2da',.12):'#f7f3e8'; x.fillRect(0,0,W,H); x.imageSmoothingQuality='high'; x.globalAlpha=night?Math.max(.8,o.base):o.base; x.drawImage(base,0,0,W,H); x.lineCap='round';
+    // 색연필 결: 색 덩어리마다 방향을 조금씩 달리해 두 번 겹쳐 칠한다 (한 방향이면 비처럼 보인다)
+    const TILT=[0,.62,-.42,1.02];
+    const go=(sx,sy,len,ang,a)=>{ for(let Y=-10;Y<H+20;Y+=sy)for(let X=-10;X<W+20;X+=sx){ const px=X+(r()-.5)*sx,py=Y+(r()-.5)*sy,p=at4(px/2,py/2),v=1+(r()-.5)*2*o.vary*(night?2.6:1)+(night?.05:0), t=ang+TILT[Math.floor((D[p]*.3+D[p+1]*.59+D[p+2]*.11)/22)%4]+.22*Math.sin(px*.011+py*.017)+(r()-.5)*.2,l=len*(.6+r()*.8),dx=Math.cos(t)*l/2,dy=Math.sin(t)*l/2; x.strokeStyle=`rgb(${Math.min(255,D[p]*v)|0},${Math.min(255,D[p+1]*v)|0},${Math.min(255,D[p+2]*v)|0})`; x.globalAlpha=a*(.55+r()*.6); x.lineWidth=1.3+r()*1.7; x.beginPath(); x.moveTo(px-dx,py-dy); x.quadraticCurveTo(px+(r()-.5)*3,py+(r()-.5)*3,px+dx,py+dy); x.stroke(); } };
+    go(9*o.gap,8*o.gap,17,-.95,o.stroke); go(14*o.gap,11*o.gap,24,-1.1,o.stroke*.75);
+    x.globalAlpha=o.line; x.drawImage(small,0,0,W,H); x.globalAlpha=o.line*.8; x.drawImage(small,1.4,.9,W,H);
+    // 발 딛는 땅은 가로결 한 번 더, 땅 선은 연필 한 줄
+    x.globalAlpha=night?.5:.32; x.strokeStyle=night?'#2c2838':'#6a5f50'; x.lineWidth=1.8; x.beginPath(); for(let X=0;X<=W;X+=12)x.lineTo(X,GROUND+1+Math.sin(X*.07)*.8+(r()-.5)*1.1); x.stroke(); x.restore(); }
+  function bgOf(st){ const k=st.scene; if(BG[k])return BG[k]; for(const q in BG){ if(Object.keys(BG).length>1)delete BG[q]; } const [c,x]=mk(W,H,2); SCN=k; (SC[k]||SC.castle)(x,rng(k.length*97+k.charCodeAt(0)*13+7),st); { const [v,vx]=mk(W,H,1); vx.drawImage(c,0,0,W,H); pencilize(v,k,{sat:0,wash:0,base:.9,stroke:.8,vary:.12,line:.45,gap:1.6}); VIVID[k]=v; for(const q in VIVID)if(!BG[q]&&q!==k)delete VIVID[q]; } pencilize(c,k,PEN); finishBg(x,k); return BG[k]=c; }
   const lin=(x,y0,y1,...cs)=>{ const g=x.createLinearGradient(0,y0,0,y1); cs.forEach((c,i)=>g.addColorStop(i/(cs.length-1),c)); return g; };
   const sky=(x,...cs)=>{ x.fillStyle=lin(x,0,GROUND+4,...cs); x.fillRect(0,0,W,GROUND+6); };
   function light(x,cx,cy,r,c,a){ const g=x.createRadialGradient(cx,cy,0,cx,cy,r); g.addColorStop(0,rgba(c,a)); g.addColorStop(1,rgba(c,0)); x.fillStyle=g; x.fillRect(0,0,W,H); }
@@ -141,7 +152,7 @@ const G2=(()=>{
       floor(x,'#a79ac0','#5a5080','#2a2448',r,{flat:true}); x.strokeStyle='rgba(30,24,60,.4)'; x.lineWidth=3; for(let j=0;j<4;j++){ const y=GROUND+12+j*32; x.beginPath(); x.moveTo(0,y); x.lineTo(W,y); x.stroke(); for(let k=0;k<12;k++){ x.beginPath(); x.moveTo(k*90+(j%2)*45,y); x.lineTo(k*90+(j%2)*45,y+32); x.stroke(); } } },
   };
   // 움직이는 층: 장면마다 하나둘
-  const CLD={}; function cloudImg(c){ if(CLD[c])return CLD[c]; const [cv2,x]=mk(180,90,1.5); cloudShape(x,86,52,1,c); return CLD[c]=cv2; }
+  const CLD={}; function cloudImg(c){ if(CLD[c])return CLD[c]; const [cv2,x]=mk(180,90,1.5); cloudShape(x,86,52,1,c); const r=rng(9); x.globalCompositeOperation='source-atop'; x.lineCap='round'; for(let k=0;k<150;k++){ const px=r()*180,py=r()*90; x.strokeStyle=k%2?'rgba(120,130,140,.2)':'rgba(255,255,255,.5)'; x.lineWidth=1+r()*1.6; x.beginPath(); x.moveTo(px,py); x.lineTo(px+11,py-19); x.stroke(); } return CLD[c]=cv2; }
   const drift=(t,n,y0,dy,c,a,sp)=>{ ctx.globalAlpha=a*.55; const im=cloudImg(c); for(let k=0;k<n;k++){ const s=.8+(k%3)*.35, x=((k*331+t*sp*(1+(k%2)*.5))%(W+260))-200; ctx.drawImage(im,x,y0+(k*47)%dy,180*s,90*s); } ctx.globalAlpha=1; };
   const FXBG={
     swamp(t){ for(let k=0;k<14;k++){ const x=(k*73+Math.sin(t*.6+k)*40+W)%W,y=210+(k*37)%170+Math.sin(t*1.1+k*2)*18,a=.4+.5*Math.sin(t*2.4+k*1.7); if(a>0){ glow(x,y,11,'#f4ff8a',a); } } },
@@ -160,7 +171,11 @@ const G2=(()=>{
   };
   function shimmer(t,y,h,sp){ ctx.strokeStyle='#fff'; ctx.lineWidth=2.2; for(let k=0;k<16;k++){ const x=((k*131+t*(sp||8))%(W+60))-30,yy=y+(k*29)%h; ctx.globalAlpha=.10+.16*Math.abs(Math.sin(t*1.5+k)); ctx.beginPath(); ctx.moveTo(x,yy); ctx.lineTo(x+16+k%4*8,yy); ctx.stroke(); } ctx.globalAlpha=1; }
   function flameAt(cx,cy,w,h,t,c1,c2){ glow(cx,cy-h*.4,h*1.1,c1,.55); for(let k=0;k<3;k++){ const q=1-k*.28,s=Math.sin(t*9+k)*w*.16; ctx.fillStyle=[c1,c2,'#fffbe6'][k]; ctx.beginPath(); ctx.moveTo(cx-w*.5*q,cy); ctx.quadraticCurveTo(cx-w*.62*q,cy-h*.45*q,cx+s,cy-h*q*(1+.08*Math.sin(t*13))); ctx.quadraticCurveTo(cx+w*.62*q,cy-h*.45*q,cx+w*.5*q,cy); ctx.quadraticCurveTo(cx,cy+h*.12,cx-w*.5*q,cy); ctx.fill(); } }
-  function ground(st,t){ ctx.globalAlpha=1; ctx.drawImage(bgOf(st),0,0,W,H); const f=FXBG[st.scene]; if(f)f(t); }
+  function ground(st,t){ ctx.globalAlpha=1; ctx.drawImage(bgOf(st),0,0,W,H); const f=FXBG[st.scene]; if(f)f(t);
+    const own=!$('s-boss').hidden&&BF?BF:B, won=own===BF?(BF.over&&BF.bosses.every(b=>b.dead)):(B&&B.over&&B.ebaseHp<=0&&B.ebaseMax>0); if(!won){ if(own)own._win=0; return; }
+    if(!own._win)own._win=now(); const q=clamp((now()-own._win)/.75,0,1),v=VIVID[st.scene]; if(!v)return; ctx.save(); ctx.beginPath(); const R=W*1.25*q,cx=own===BF?300:EBASE_X,cy=own===BF?260:EBASE_Y; for(let k=0;k<44;k++){ const a=k*TAU/44,l=R*(k%2?1:.9)*(1+.05*Math.sin(k*2.7)); ctx.lineTo(cx+Math.cos(a)*l,cy+Math.sin(a)*l); } ctx.closePath(); ctx.clip(); ctx.drawImage(v,0,0,W,H);
+    ctx.globalAlpha=.34*(1-q*.35); ctx.fillStyle='#ffd21f'; const n=now()*.35; for(let k=0;k<14;k++){ const a=n+k*TAU/14; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(a)*1300,cy+Math.sin(a)*1300); ctx.lineTo(cx+Math.cos(a+.2)*1300,cy+Math.sin(a+.2)*1300); ctx.fill(); } ctx.restore();
+    if(Math.random()<.8)for(let k=0;k<3;k++)pt({x:Math.random()*W,y:-10,vx:(Math.random()-.5)*60,vy:120+Math.random()*120,g:60,t:1.5,r:4+Math.random()*3,c:['#ff3b2f','#ffc400','#1fae4b','#2f7fe0','#b03be0','#ff7a1a'][k+Math.floor(Math.random()*4)],k:'chip'}); }
 
   // ---- 토성
   // 토성만 쓰는 재료: 도화지에 크레용으로 칠하고 오린 것
@@ -450,5 +465,5 @@ const G2=(()=>{
       for(let k=0;k<6;k++){ const a=8+k*25.5; x.fillStyle=k%2?'#fffaf0':'#e2603f'; x.strokeStyle=INK; x.lineWidth=3.2; x.beginPath(); x.moveTo(a+(k<3?6-k*2:0)+(k>=3?0:0),46); x.lineTo(a+25.5-(k>3?(k-3)*2:0),46); x.lineTo(a+25.5,92); x.lineTo(a+12.7,108); x.lineTo(a,92); x.closePath(); x.fill(); x.stroke(); } }],
   };
   function tiles(I){ for(const k in TILE){ const [w,h,bg,fn]=TILE[k], [c,x]=mk(w,h,2); x.fillStyle=bg; x.fillRect(0,0,w,h); onto(x,()=>fn(I)); try{ document.getElementById('stage').style.setProperty('--t-'+k,`url(${c.toDataURL('image/webp',.9)})`); }catch(e){} } }
-  return {menuBg,map,tiles,ground,scene,bar,saturn:saturnC,under,aura,over,swing,proj,fx,cannon,warn,zone,heart,haz,pose,bossUnder,pswing,pskill,label,bproj,bossBar,scenes:Object.keys(SC),bg:bgOf};
+  return {pen:o=>{ Object.assign(PEN,o); for(const k in BG)delete BG[k]; },menuBg,map,tiles,ground,scene,bar,saturn:saturnC,under,aura,over,swing,proj,fx,cannon,warn,zone,heart,haz,pose,bossUnder,pswing,pskill,label,bproj,bossBar,scenes:Object.keys(SC),bg:bgOf};
 })();
