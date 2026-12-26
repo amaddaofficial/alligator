@@ -118,3 +118,4 @@
 .hd #pair-strip{border-width:3px;border-radius:11px}
 
 .hd .dextabs button{border-width:3px;background-color:#e6e2cf}.hd .dextabs button[aria-selected=true]{background-color:var(--ink)}
+.hd #s-result.win.win>.credit,.hd #s-result.win.win>.amadda-cr{bottom:auto}   /* 점령 화면은 줄이 차례로 놓이므로 위로 밀지 않는다 */

@@ -514,7 +514,10 @@ p{margin:0;line-height:1.35}
 .hd #pair-strip{border-width:3px;border-radius:11px}
 
 .hd .dextabs button{border-width:3px;background-color:#e6e2cf}.hd .dextabs button[aria-selected=true]{background-color:var(--ink)}
+.hd #s-result.win.win>.credit,.hd #s-result.win.win>.amadda-cr{bottom:auto}   /* 점령 화면은 줄이 차례로 놓이므로 위로 밀지 않는다 */
 
+.amadda-cr{position:absolute;left:0;right:0;bottom:max(6px,env(safe-area-inset-bottom));text-align:center;font:400 11px/1.4 system-ui,-apple-system,sans-serif;letter-spacing:0;color:#6b6258;opacity:.6;pointer-events:none;z-index:5}
+.screen:has(>.amadda-cr) .credit{bottom:26px}.screen:has(>.credit):has(>.amadda-cr){padding-bottom:50px}.screen:not(:has(>.credit))>.amadda-cr{position:static;margin-top:auto;padding-top:2px}
 </style>
 
 </head>
@@ -529,7 +532,7 @@ p{margin:0;line-height:1.35}
     <p class="tap">눌러서 시작</p>
     <p id="title-save"></p>
     <p class="credit">made by YH</p>
-  </section>
+  <p class="amadda-cr">© 2026 Amadda. All rights reserved.</p></section>
 
   <section class="screen" id="s-diff" hidden>
     <div class="topbar"><h2>어디까지 점령할까?</h2><button class="btn ghost" data-go="s-title">처음으로</button></div>
@@ -552,7 +555,7 @@ p{margin:0;line-height:1.35}
     </div>
     <p class="small" style="text-align:center">친구·코인·숯불·오아시스·XP·강화는 여섯 난이도가 함께 쓰고, 점령 진행만 따로 저장된다.</p>
     <p class="credit">악어악어점령 3.0 · Made by YH</p>
-  </section>
+  <p class="amadda-cr">© 2026 Amadda. All rights reserved.</p></section>
 
   <section class="screen" id="s-main" hidden>
     <div class="topbar">
@@ -708,7 +711,7 @@ p{margin:0;line-height:1.35}
       <button class="btn" id="res-share">자랑하기</button>
     </div>
     <p class="credit">made by YH</p>
-  </section>
+  <p class="amadda-cr">© 2026 Amadda. All rights reserved.</p></section>
     <div id="share-modal" hidden><button id="share-x" aria-label="닫기">✕</button><img id="share-img" alt="자랑 카드"><div class="col"><p id="share-msg">이미지를 길게 누르면 저장할 수 있다.</p><button class="btn" id="share-send">카톡 등으로 보내기</button><button class="btn" id="share-save">그림 저장</button><button class="btn" id="share-link">링크 복사</button><button class="btn ghost" id="share-close">닫기</button></div></div>
     <div id="egg-modal" hidden><div class="eggbox"><div class="eggl"><svg class="lock" viewBox="0 0 90 104" aria-hidden="true"><path class="sh" d="M24 50V31a21 21 0 0 1 42 0v19" fill="none" stroke="#26231f" stroke-width="10" stroke-linecap="round"/><rect x="10" y="47" width="70" height="51" rx="11" fill="#f2c14a" stroke="#26231f" stroke-width="5"/><path d="M45 66v14" stroke="#26231f" stroke-width="9" stroke-linecap="round"/></svg><h3>번호 4자리를 눌러라</h3><div class="eggdots" aria-live="polite"><i></i><i></i><i></i><i></i></div><p class="small" id="egg-msg">비밀 친구가 자고 있다</p><button class="btn ghost" id="egg-x">닫기</button></div><div class="eggkeys"></div></div>
       <div class="eggwin" hidden><div class="erays"></div><img id="egg-img" alt=""><h1>제작자 이시군요!</h1><p id="egg-sub"></p><button class="btn go" id="egg-ok">확인</button></div></div>

@@ -3,6 +3,16 @@
 아이가 연필로 그린 악어들이 토성을 지키는 가로형 타워디펜스. 냥코대전쟁식 웨이브 전투 끝에 직접 조작하는 보스전이 붙어 있다.
 한 장짜리 웹 게임(`index.html`)이라 어디서든 열면 바로 돌아간다. 폰은 옆으로 돌려서.
 
+## 저작권 · Copyright
+
+이 게임은 아이(YH)의 아이디어와 그림으로 만든 게임입니다.  
+© 2026 Amadda. All rights reserved.  
+이 저장소의 코드, 그림, 소리 등 모든 내용은 저작권으로 보호됩니다. 허락 없이 복제, 재배포, 수정 후 배포, 상업적 이용을 할 수 없습니다. 재배포를 금지합니다.
+
+This game was made from the ideas and drawings of a child, YH.  
+© 2026 Amadda. All rights reserved.  
+All code, artwork, sounds and other content in this repository are protected by copyright. You may not copy, redistribute, modify and redistribute, or use them commercially without permission. Redistribution is prohibited.
+
 ## 새 그래픽(상·중·하)
 
 - 난이도 화면 윗줄 상·중·하는 새 그래픽, 아랫줄 소·중·대는 기존 연필 그림이다. 친구·재화·강화는 함께 쓰고 진행만 따로 저장한다.
