@@ -64,7 +64,7 @@ p{margin:0;line-height:1.35}
 .gset{display:grid;grid-template-columns:150px 1fr 1fr 1fr;gap:12px;align-items:stretch;padding:10px 12px;border-radius:18px;border:2.5px dashed var(--line)}
 .gset .ghead{display:flex;flex-direction:column;justify-content:center;gap:4px}
 .gset .ghead h3{font-size:27px}
-.gset.new{border:3px solid #26231f;background:#a89c8a}
+.gset.new{border:3px solid #26231f;background:#c5c5a9}
 .gset.new .ghead h3{color:#26231f}.gset.new .ghead .small{color:#37301f}
 .diffcard{position:relative;height:122px;background:#fff;border:2.5px solid var(--ink);border-radius:18px 14px 20px 12px / 12px 20px 14px 18px;overflow:hidden;
   box-shadow:4px 4px 0 var(--line);padding:8px 10px 8px 12px;display:flex;flex-direction:row;align-items:center;gap:9px;cursor:pointer;text-align:left;font-size:17px}
@@ -1326,6 +1326,8 @@ let ctx=wctx;
 let B=null,last=0,raf=0,lastBossLoss=false;
 const TINT={};
 function tinted(spr,color,alpha){alpha=alpha==null?0.55:alpha;const k=(HD?'h':'')+spr+color+alpha;if(TINT[k])return TINT[k];const im=IMG[spr];if(!im||!im.naturalWidth)return im;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.globalAlpha=alpha;x.fillStyle=color;x.fillRect(0,0,c.width,c.height);TINT[k]=c;return c;}
+// 새 그래픽: 흰 테두리 바깥에 가는 먹선 그림자를 둘러 옅은 배경에서도 캐릭터가 떠 보인다
+function rim(spr,w,h){ if(!HD)return; const t=tinted(spr,'#26231f',1); if(!t||!t.width)return; const a=ctx.globalAlpha; ctx.globalAlpha=a*0.62; ctx.drawImage(t,-w/2-1.7,-h-1.4,w+3.4,h+3.6); ctx.globalAlpha=a; }
 function ratioOf(key,fallback){const im=IMG[key];return im&&im.naturalWidth?im.width/im.height:fallback;}
 
 function startBattle(i,sub){
@@ -1897,6 +1899,7 @@ function drawUnit(u){
   if(u.pop>0){u.pop-=1/60;const q=u.pop/0.3;ctx.scale(1+0.25*Math.sin(q*Math.PI),1-0.2*Math.sin(q*Math.PI));}
   if(u.spinT>0)ctx.rotate((u.spinT/0.45)*Math.PI*2);
   if(u.side==='e'&&u.stun>0)ctx.rotate(0.15*Math.sin(B.t*30));
+  rim(d.spr,w,h);
   ctx.drawImage(u.flash>0?tinted(d.spr,'#d8673a',0.55):(u.skFlash>0&&u.sk?tinted(d.spr,u.sk.c||'#d8673a',0.35):img),-w/2,-h,w,h);
   if(HD&&u.side==='a')G2.aura(u,w,h); else if(u.side==='a'&&u.shieldT>0){ ctx.strokeStyle='#4f8fc4'; ctx.lineWidth=3; ctx.globalAlpha*=0.7; ctx.beginPath(); ctx.ellipse(0,-h*0.5,w*0.65,h*0.62,0,0,Math.PI*2); ctx.stroke(); }
   if(u.side==='a'&&u.breathT>0&&!HD){ ctx.strokeStyle=d.elem?ELEMC[d.elem]:'#d8673a'; ctx.lineWidth=3; for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(-w*0.5,-h*0.45+(k-1)*8);ctx.quadraticCurveTo(-w*0.9,-h*0.5+(k-1)*14,-w*1.3-k*10,-h*0.4+(k-1)*20);ctx.stroke();} }
@@ -2664,7 +2667,7 @@ function bRender(){
     ctx.save(); ctx.globalAlpha=b.fade; ctx.translate(b.x-b.recoil*30,b.y); if(b.pat==='nailSpin'||b.pat==='spinSlam'){ ctx.translate(0,-b.h*0.5); ctx.rotate(b.angle*-1); ctx.translate(0,b.h*0.5); } else ctx.rotate(b.angle*-1); ctx.scale(1/Math.sqrt(b.squash),b.squash);
     const bimg=b.flash>0?tinted(b.bd.spr,'#ffffff',0.7):(b.rage&&!b.dead?tinted(b.bd.spr,'#d8242a',0.28):b.img);
     if(b.pose==='headless'){ ctx.save(); ctx.beginPath(); ctx.rect(-b.w,-b.h*0.62,b.w*2,b.h); ctx.clip(); ctx.drawImage(bimg,-b.w/2,-b.h,b.w,b.h); ctx.restore(); }
-    else ctx.drawImage(bimg,-b.w/2,-b.h,b.w,b.h);
+    else { rim(b.bd.spr,b.w,b.h); ctx.drawImage(bimg,-b.w/2,-b.h,b.w,b.h); }
     ctx.restore();
     if(b.pose&&b.pose!=='headless')drawPose(b);
     if(b.pose==='headless'){ ctx.fillStyle='#fff'; ink(3); ctx.beginPath(); ctx.ellipse(b.x,b.y-b.h*0.6,b.w*0.28,12,0,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
@@ -2675,7 +2678,7 @@ function bRender(){
   // player
   if(!(p.inv>0&&Math.floor(BF.t*14)%2===0)){
     const img=IMG[BF.u.spr], h=p.h, w=h*img.width/img.height; const lunge=p.atkT>0?p.face*10:0;
-    ctx.save(); ctx.translate(p.x+lunge,p.y); if(p.face>0)ctx.scale(-1,1); if(p.dash&&p.dash.spin){ctx.translate(0,-h/2);ctx.rotate(BF.t*25);ctx.translate(0,h/2);} ctx.drawImage(img,-w/2,-h,w,h);
+    ctx.save(); ctx.translate(p.x+lunge,p.y); if(p.face>0)ctx.scale(-1,1); if(p.dash&&p.dash.spin){ctx.translate(0,-h/2);ctx.rotate(BF.t*25);ctx.translate(0,h/2);} rim(BF.u.spr,w,h); ctx.drawImage(img,-w/2,-h,w,h);
     if(HD)G2.pswing(p,w,h);
     else if(p.sweepT>0){ ink(6); ctx.strokeStyle='#d8673a'; ctx.beginPath(); ctx.arc(-w*0.2,-h*0.5,BF.tr.reach*2+p.hw,Math.PI*0.55,Math.PI*1.45); ctx.stroke(); }
     else if(p.atkT>0&&!BF.tr.ranged){ pencil(4); ctx.strokeStyle='#2b2b2b'; ctx.beginPath(); ctx.arc(-w*0.3,-h*0.55,BF.tr.reach*0.9,Math.PI*0.75,Math.PI*1.25); ctx.stroke(); }
