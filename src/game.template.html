@@ -1,6 +1,6 @@
 <title>악어악어 점령</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Do+Hyeon&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap">
 <style>
 /* Layout: one fixed 960×540 landscape stage, scaled to fit (rotated 90° on a portrait phone). Menus are DOM, battles are canvas.
    World: a child's pencil drawings on white paper — every character is one of those drawings, cut from the photos. Single light "paper" theme by design. */
@@ -329,7 +329,7 @@ p{margin:0;line-height:1.35}
   <section class="screen" id="s-diff" hidden>
     <div class="topbar"><h2>어디까지 점령할까?</h2><button class="btn ghost" data-go="s-title">처음으로</button></div>
     <div class="choices">
-      <div class="gset new"><div class="ghead"><h3>새 그래픽</h3><p class="small">색종이로 만든 입체책</p></div>
+      <div class="gset new"><div class="ghead"><h3>새 그래픽</h3><p class="small">다듬은 그림 · 새 배경과 효과</p></div>
         <div class="diffcard" data-diff="소" data-gfx="1"><img alt="" id="di-n소"><b>하</b><div><p>적이 조금 온다</p><p class="cleared" id="cl-n소"></p></div></div>
         <div class="diffcard" data-diff="중" data-gfx="1"><img alt="" id="di-n중"><b>중</b><div><p>적이 두 배로 온다</p><p class="cleared" id="cl-n중"></p></div></div>
         <div class="diffcard" data-diff="대" data-gfx="1"><img alt="" id="di-n대"><b>상</b><div><p>100마리가 쏟아진다</p><p class="cleared" id="cl-n대"></p></div></div>
@@ -346,7 +346,7 @@ p{margin:0;line-height:1.35}
       <button class="btn" data-go="s-settings">설정</button>
     </div>
     <p class="small" style="text-align:center">친구·코인·숯불·오아시스·XP·강화는 여섯 난이도가 함께 쓰고, 점령 진행만 따로 저장된다.</p>
-    <p class="credit">악어악어점령 2.0 · Made by YH</p>
+    <p class="credit">악어악어점령 3.0 · Made by YH</p>
   </section>
 
   <section class="screen" id="s-main" hidden>
@@ -451,7 +451,7 @@ p{margin:0;line-height:1.35}
         <div class="savebox"><div class="row"><button class="btn" id="save-copy">저장 코드 복사</button><button class="btn" id="save-load">코드 불러오기</button></div><textarea id="save-code" placeholder="여기에 저장 코드를 붙여넣고 '코드 불러오기'"></textarea><p class="small" id="save-msg"></p></div></div>
       <div class="tool"><h3>앱으로 설치 · 가로 고정</h3><p class="small" id="pwa-msg">홈 화면에 추가하면 아이콘으로 바로 켜지고 가로로 고정된 전체 화면으로 돈다(PWA).</p><button class="btn go" id="pwa-btn">홈 화면에 추가</button><button class="btn" id="fs-btn" style="margin-top:6px">전체화면 · 가로 고정</button><p class="small" id="fs-msg"></p></div>
       <div class="tool"><h3>데이터 초기화</h3><p class="small">코인, 강화, 점령 기록, 모은 친구, 점수가 모두 지워진다.</p><button class="btn" id="reset-btn">초기화</button>
-        <p class="notes small" style="margin-top:auto">악어악어점령 2.0 · 챕터 1~5 (X-1·X-2) · Made by YH</p></div>
+        <p class="notes small" style="margin-top:auto">악어악어점령 3.0 · 챕터 1~5 (X-1·X-2) · Made by YH</p></div>
     </div>
   </section>
 
@@ -519,11 +519,11 @@ let SRC=SRC0, IMG=IMG0, HD=false, SRC1=null, IMG1=null, hdWait=null;
 function loadHd(){   // 새 그래픽 그림 묶음은 고를 때(또는 난이도 화면에서 미리) 한 번만 받는다
   if(SRC1)return Promise.resolve(true); if(hdWait)return hdWait;
   hdWait=new Promise(res=>{ const el=document.createElement('script'); el.src='hd.js?v=__HDV__'; el.onload=()=>{ if(!window.__HD){res(false);return;}
-      SRC1=Object.assign({},SRC0,window.__HD); IMG1={}; const wait=[]; for(const k in SRC1){ if(!window.__HD[k]){IMG1[k]=IMG0[k];continue;} const im=new Image(); im.src=SRC1[k]; IMG1[k]=im; } Promise.all(['croc_a','angel','dino','dragonB','money'].map(k=>IMG1[k].decode().catch(()=>{}))).then(()=>res(true)); };
+      SRC1=Object.assign({},SRC0,window.__HD); IMG1={}; const wait=[]; for(const k in SRC1){ if(!window.__HD[k]){IMG1[k]=IMG0[k];continue;} const im=new Image(); im.src=SRC1[k]; IMG1[k]=im; } res(true); };
     el.onerror=()=>{ hdWait=null; el.remove(); res(false); }; document.head.appendChild(el); });
   return hdWait;
 }
-function setGfx(on){ HD=!!(on&&SRC1); SRC=HD?SRC1:SRC0; IMG=HD?IMG1:IMG0; if(HD)G2.dress(); document.getElementById('stage').classList.toggle('hd',HD); document.getElementById('title-croc').src=SRC.croc_a; document.getElementById('tile-party').src=SRC.croc_a; }
+function setGfx(on){ HD=!!(on&&SRC1); SRC=HD?SRC1:SRC0; IMG=HD?IMG1:IMG0; if(HD)document.getElementById('stage').style.setProperty('--menubg',`url(${G2.menuBg()})`); document.getElementById('stage').classList.toggle('hd',HD); document.getElementById('title-croc').src=SRC.croc_a; document.getElementById('tile-party').src=SRC.croc_a; }
 
 // ---------- the roster ----------
 // type: melee | spin(양쪽 범위) | multi(앞쪽 범위) | arrow | bullet | burst(3연사) | arc(포탄, 범위) | deliver(토성까지 달려가 폭발)
@@ -537,7 +537,7 @@ const UNITS=[
  {id:'sleepy',name:'잠꾸러기악어',tier:'기본스크린',spr:'sleepy',cost:140,hp:360,atk:5,spd:40,range:28,cd:1.6,re:6,h:70,type:'melee',sleeps:true,tank:true,tip:'튼튼, 가끔 잠'},
  {id:'drink',name:'음료수악어',tier:'기본스크린',spr:'drink',cost:110,hp:150,atk:8,spd:55,range:30,cd:1.2,re:4,h:70,type:'melee',heal:20,tip:'근처 친구 회복'},
  {id:'reality',name:'리얼리티악어',tier:'스크린',spr:'reality',cost:160,hp:260,atk:20,spd:50,range:45,cd:1.3,re:6,h:44,type:'melee',elem:'나무',tip:'진짜 악어'},
- {id:'cloud',name:'구름악어',tier:'기본스크린',spr:'cloud',cost:80,hp:120,atk:6,spd:60,range:40,cd:1.2,re:3,h:54,type:'melee',fly:40,tip:'둥실 떠서 간다, 새도 닿는다'},
+ {id:'cloud',name:'구름악어',tier:'기본스크린',spr:'cloud',cost:80,hp:120,atk:6,spd:60,range:40,cd:1.2,re:3,h:54,type:'melee',fly:34,tip:'둥실 떠서 간다, 새도 닿는다'},
  {id:'pillow',name:'배게악어',tier:'기본스크린',spr:'pillow',cost:100,hp:380,atk:3,spd:45,range:26,cd:1.4,re:4,h:50,type:'melee',tank:true,tip:'푹신해서 오래 버틴다'},
  {id:'straw',name:'빨대악어',tier:'기본스크린',spr:'straw',cost:130,hp:100,atk:14,spd:60,range:120,cd:1.4,re:5,h:58,type:'bullet',tip:'빨대로 쏜다'},
  // 스크린
@@ -561,7 +561,7 @@ const UNITS=[
  {id:'archer',name:'궁수악어',tier:'기본스크린',spr:'archer',cost:250,hp:90,atk:22,spd:60,range:200,cd:1.6,re:7,h:58,type:'arrow',tip:'화살'},
  {id:'mg',name:'기관총악어',tier:'이벤트스크린',spr:'mg',cost:300,hp:100,atk:7,spd:55,range:170,cd:1.4,re:9,h:50,type:'burst',tip:'3연사'},
  {id:'sword',name:'칼악어',tier:'기본스크린',spr:'sword',cost:150,hp:130,atk:34,spd:80,range:40,cd:1.1,re:5,h:56,type:'melee',tip:'칼이 길다'},
- {id:'dragon',name:'드래곤악어',tier:'이벤트스크린',spr:'dragon',cost:500,hp:300,atk:40,spd:55,range:100,cd:1.8,re:15,h:76,type:'multi',fly:60,tip:'날아서 불'},
+ {id:'dragon',name:'드래곤악어',tier:'이벤트스크린',spr:'dragon',cost:500,hp:300,atk:40,spd:55,range:100,cd:1.8,re:15,h:76,type:'multi',fly:74,tip:'날아서 불'},
  {id:'yong',name:'용악어',tier:'이벤트스크린',spr:'yong',cost:600,hp:450,atk:35,spd:45,range:120,cd:1.6,re:18,h:64,type:'multi',tip:'긴 몸으로 쓸기'},
  {id:'scissors',name:'가위악어',tier:'기본스크린',spr:'scissors',cost:240,hp:150,atk:18,spd:70,range:36,cd:0.9,re:7,h:62,type:'melee',hits:2,tip:'싹둑싹둑'},
  {id:'grass',name:'풀악어',tier:'기본스크린',spr:'grass',cost:90,hp:180,atk:4,spd:45,range:28,cd:1.5,re:3,h:74,type:'melee',elem:'나무',tip:'풀로 묶는다'},
@@ -570,10 +570,10 @@ const UNITS=[
  {id:'robo',name:'로보악어',tier:'이벤트스크린',spr:'robo',cost:330,hp:260,atk:28,spd:50,range:160,cd:1.5,re:10,h:54,type:'bullet',tip:'레이저'},
  {id:'jump',name:'점프악어',tier:'이벤트스크린',spr:'jump',cost:200,hp:150,atk:26,spd:70,range:44,cd:1.1,re:6,h:66,type:'multi',tip:'뛰어서 찍기'},
  {id:'runaway',name:'도망쳐악어',tier:'이벤트스크린',spr:'runaway',cost:60,hp:60,atk:12,spd:110,range:30,cd:0.7,re:2,h:60,type:'melee',tip:'치고 빠진다'},
- {id:'plane',name:'비행기악어',tier:'이벤트스크린',spr:'plane',cost:320,hp:110,atk:15,spd:140,range:150,cd:1.0,re:9,h:48,type:'bullet',fly:120,tip:'높이 날며 쏜다'},
+ {id:'plane',name:'비행기악어',tier:'이벤트스크린',spr:'plane',cost:320,hp:110,atk:15,spd:140,range:150,cd:1.0,re:9,h:48,type:'bullet',fly:158,tip:'높이 날며 쏜다'},
  {id:'monster',name:'괴물악어',tier:'이벤트스크린',spr:'monster',cost:550,hp:600,atk:55,spd:45,range:70,cd:1.8,re:16,h:76,type:'multi',tip:'괴물, 앞쪽을 쓸어버린다'},
- {id:'balloon',name:'풍선악어',tier:'레어스크린',spr:'balloon',cost:200,hp:90,atk:12,spd:50,range:60,cd:1.2,re:6,h:70,type:'melee',fly:110,tip:'풍선 타고 둥둥'},
- {id:'drone',name:'드론악어',tier:'레어스크린',spr:'drone',cost:340,hp:130,atk:16,spd:90,range:180,cd:0.9,re:9,h:50,type:'bullet',fly:120,tip:'드론 사격'},
+ {id:'balloon',name:'풍선악어',tier:'레어스크린',spr:'balloon',cost:200,hp:90,atk:12,spd:50,range:60,cd:1.2,re:6,h:70,type:'melee',fly:134,tip:'풍선 타고 둥둥'},
+ {id:'drone',name:'드론악어',tier:'레어스크린',spr:'drone',cost:340,hp:130,atk:16,spd:90,range:180,cd:0.9,re:9,h:50,type:'bullet',fly:122,tip:'드론 사격'},
  {id:'weird',name:'이상한악어',tier:'레어스크린',spr:'weird',cost:170,hp:170,atk:19,spd:75,range:34,cd:1.0,re:6,h:56,type:'melee',tip:'이상하게 움직인다'},
  {id:'corpse',name:'시체악어',tier:'이벤트스크린',spr:'corpse',cost:70,hp:360,atk:3,spd:30,range:26,cd:2.0,re:4,h:50,type:'melee',tank:true,tip:'느리고 질기다, 쓰러져도 몸이 길을 막는다'},
  // 슈퍼스크린
@@ -588,9 +588,9 @@ const UNITS=[
  {id:'money',name:'돈악어',tier:'슈퍼스크린',spr:'money',cost:250,hp:120,atk:10,spd:60,range:30,cd:1.2,re:8,h:56,type:'melee',coin:6,tip:'때릴 때마다 돈'},
  {id:'burst',name:'폭딜악어',tier:'슈퍼스크린',spr:'burst',cost:480,hp:150,atk:120,spd:55,range:60,cd:3.0,re:14,h:60,type:'multi',tip:'한 입에 120, 앞쪽 전부'},
  {id:'sphinx',name:'스핑크스악어',tier:'슈퍼스크린',spr:'sphinx',cost:360,hp:380,atk:35,spd:45,range:80,cd:1.6,re:12,h:50,type:'multi',elem:'나무',tip:'앞쪽 전부'},
- {id:'angel',name:'천사악어',tier:'레어스크린',spr:'angel',cost:420,hp:260,atk:22,spd:60,range:50,cd:1.2,re:12,h:62,type:'melee',fly:90,heal:30,tip:'날면서 친구를 치료'},
- {id:'devil',name:'악마악어',tier:'레어스크린',spr:'devil',cost:460,hp:280,atk:40,spd:70,range:90,cd:1.4,re:13,h:62,type:'multi',fly:70,elem:'불',tip:'악마의 불꽃'},
- {id:'spaceship',name:'우주선악어',tier:'레어스크린',spr:'spaceship',cost:520,hp:300,atk:50,spd:50,range:240,cd:2.2,re:15,h:80,type:'arc',splash:70,fly:140,tip:'우주에서 폭격'},
+ {id:'angel',name:'천사악어',tier:'레어스크린',spr:'angel',cost:420,hp:260,atk:22,spd:60,range:50,cd:1.2,re:12,h:62,type:'melee',fly:98,heal:30,tip:'날면서 친구를 치료'},
+ {id:'devil',name:'악마악어',tier:'레어스크린',spr:'devil',cost:460,hp:280,atk:40,spd:70,range:90,cd:1.4,re:13,h:62,type:'multi',fly:62,elem:'불',tip:'악마의 불꽃'},
+ {id:'spaceship',name:'우주선악어',tier:'레어스크린',spr:'spaceship',cost:520,hp:300,atk:50,spd:50,range:240,cd:2.2,re:15,h:80,type:'arc',splash:70,fly:206,tip:'우주에서 폭격'},
  {id:'white',name:'뱀악어',tier:'슈퍼스크린',spr:'white',cost:340,hp:300,atk:32,spd:60,range:48,cd:1.0,re:10,h:56,type:'melee',tip:'뱀 팔로 휘감는다'},
  // 레어스크린
  {id:'mall',name:'백화점악어',tier:'슈퍼스크린',spr:'mall',cost:700,hp:800,atk:40,spd:40,range:60,cd:1.5,re:20,h:80,type:'multi',tip:'카트에 탄 악어들'},
@@ -598,16 +598,16 @@ const UNITS=[
  {id:'movie',name:'영화악어',tier:'슈퍼스크린',spr:'movie',cost:400,hp:200,atk:18,spd:60,range:180,cd:0.9,re:12,h:56,type:'burst',tip:'필름 연사'},
  {id:'country',name:'나라악어',tier:'슈퍼스크린',spr:'country',cost:500,hp:350,atk:20,spd:50,range:60,cd:1.2,re:14,h:70,type:'multi',tip:'깃발 아래 모여라'},
  {id:'hide',name:'숨기악어',tier:'슈퍼스크린',spr:'hide',cost:300,hp:600,atk:15,spd:40,range:30,cd:1.5,re:10,h:64,type:'melee',tank:true,tip:'상자 속이라 튼튼'},
- {id:'god',name:'신악어',tier:'레어스크린',spr:'god',cost:900,hp:400,atk:90,spd:70,range:150,cd:1.4,re:24,h:66,type:'multi',fly:70,tip:'날아서 심판'},
+ {id:'god',name:'신악어',tier:'레어스크린',spr:'god',cost:900,hp:400,atk:90,spd:70,range:150,cd:1.4,re:24,h:66,type:'multi',fly:110,tip:'날아서 심판'},
  {id:'huge',name:'겁나 큰 악어',tier:'레어스크린',spr:'huge',cost:1200,hp:2000,atk:150,spd:25,range:90,cd:3.0,re:30,h:190,type:'melee',tip:'겁나 크다'},
  {id:'castle',name:'성악어',tier:'슈퍼스크린',spr:'castle',cost:650,hp:900,atk:30,spd:20,range:260,cd:2.0,re:18,h:120,type:'arrow',tip:'성 위에서 쏜다'},
- {id:'bomber',name:'폭격기악어',tier:'레어스크린',spr:'bomber',cost:750,hp:250,atk:80,spd:110,range:200,cd:2.5,re:20,h:60,type:'arc',splash:90,fly:130,tip:'폭탄 투하'},
+ {id:'bomber',name:'폭격기악어',tier:'레어스크린',spr:'bomber',cost:750,hp:250,atk:80,spd:110,range:200,cd:2.5,re:20,h:60,type:'arc',splash:90,fly:194,tip:'폭탄 투하'},
  {id:'music',name:'음악악어',tier:'슈퍼스크린',spr:'music',cost:380,hp:200,atk:18,spd:60,range:120,cd:1.0,re:10,h:56,type:'multi',tip:'음표가 퍼진다'},
  {id:'nuke',name:'핵악어',tier:'레어스크린',spr:'nuke',cost:1500,hp:100,atk:0,spd:60,range:0,cd:1,re:60,h:60,type:'deliver',blast:1500,tip:'토성에 핵'},
  {id:'pyramid',name:'피라미드악어',tier:'레어스크린',spr:'pyramid',cost:800,hp:1400,atk:45,spd:25,range:60,cd:2.0,re:24,h:120,type:'melee',elem:'나무',tank:true,tip:'피라미드처럼 단단하다'},
  {id:'saturn',name:'토성악어',tier:'레어스크린',spr:'saturn',cost:650,hp:400,atk:60,spd:55,range:200,cd:1.8,re:18,h:60,type:'arc',splash:90,tip:'고리를 던진다'},
- {id:'goku',name:'손오공악어',tier:'레어스크린',spr:'goku',cost:700,hp:500,atk:70,spd:80,range:110,cd:1.1,re:20,h:64,type:'multi',fly:50,tip:'근두운 타고 여의봉 휘두르기'},
- {id:'air',name:'공중악어',tier:'슈퍼스크린',spr:'air',cost:420,hp:220,atk:30,spd:70,range:60,cd:1.2,re:12,h:56,type:'melee',fly:150,tip:'공중에서 내려친다'},
+ {id:'goku',name:'손오공악어',tier:'레어스크린',spr:'goku',cost:700,hp:500,atk:70,spd:80,range:110,cd:1.1,re:20,h:64,type:'multi',fly:48,tip:'근두운 타고 여의봉 휘두르기'},
+ {id:'air',name:'공중악어',tier:'슈퍼스크린',spr:'air',cost:420,hp:220,atk:30,spd:70,range:60,cd:1.2,re:12,h:56,type:'melee',fly:170,tip:'공중에서 내려친다'},
  // 특별
  {id:'fast',name:'빠른악어',tier:'특별',spr:'fast',cost:75,hp:55,atk:10,spd:170,range:28,cd:0.6,re:3,h:44,type:'melee',tip:'빠르다'},
  {id:'scorpion',name:'스콜피온악어',tier:'특별',spr:'scorpion',cost:320,hp:220,atk:28,spd:60,range:50,cd:1.1,re:9,h:60,type:'melee',hits:2,tip:'집게로 두 번'},
@@ -622,7 +622,7 @@ const UNITS=[
  {id:'bitter',name:'쓴악어',tier:'특별',spr:'bitter',cost:100,hp:130,atk:12,spd:55,range:30,cd:1.0,re:4,h:56,type:'melee',tip:'쓰다'},
  {id:'armor',name:'갑옷악어',tier:'특별',spr:'armor',cost:320,hp:700,atk:20,spd:35,range:32,cd:1.4,re:10,h:62,type:'melee',tank:true,tip:'갑옷'},
  {id:'trash',name:'쓰레기악어',tier:'특별',spr:'trash',cost:80,hp:200,atk:8,spd:50,range:30,cd:1.2,re:3,h:58,type:'melee',tip:'버려졌다'},
- {id:'moon',name:'달악어',tier:'특별',spr:'moon',cost:400,hp:260,atk:40,spd:55,range:160,cd:1.5,re:12,h:60,type:'arrow',fly:90,tip:'달빛을 쏜다'},
+ {id:'moon',name:'달악어',tier:'특별',spr:'moon',cost:400,hp:260,atk:40,spd:55,range:160,cd:1.5,re:12,h:60,type:'arrow',fly:182,tip:'달빛을 쏜다'},
  {id:'eva',name:'에바악어',tier:'특별',spr:'eva',cost:600,hp:380,atk:50,spd:60,range:130,cd:1.4,re:16,h:60,type:'burst',tip:'장비 많음'},
  {id:'eva2',name:'에바악어2',tier:'특별',spr:'eva2',cost:800,hp:700,atk:90,spd:45,range:70,cd:1.6,re:22,h:90,type:'multi',tip:'집게 괴물'},
  {id:'colored',name:'유일 색깔 악어',tier:'특별',spr:'colored',cost:500,hp:420,atk:60,spd:65,range:50,cd:1.2,re:14,h:80,type:'melee',tip:'유일하게 색이 있다'},
@@ -634,7 +634,7 @@ const UNITS=[
  {id:'star',name:'별악어',tier:'레어스크린',spr:'star',cost:620,hp:330,atk:26,spd:65,range:190,cd:1.3,re:17,h:72,type:'burst',tip:'별을 세 개씩 쏜다'},
  {id:'mic',name:'마이크악어',tier:'스크린',spr:'mic',cost:260,hp:170,atk:15,spd:55,range:130,cd:1.1,re:8,h:54,type:'multi',tip:'마이크 두 개로 크게'},
  {id:'math',name:'수학악어',tier:'이벤트스크린',spr:'math',cost:240,hp:150,atk:24,spd:55,range:160,cd:1.3,re:7,h:60,type:'arrow',tip:'숫자를 쏜다'},
- {id:'wing',name:'날개악어',tier:'스크린',spr:'wing',cost:210,hp:130,atk:18,spd:95,range:45,cd:1.0,re:6,h:66,type:'melee',fly:85,tip:'날개로 바람을 일으킨다'},
+ {id:'wing',name:'날개악어',tier:'스크린',spr:'wing',cost:210,hp:130,atk:18,spd:95,range:45,cd:1.0,re:6,h:66,type:'melee',fly:86,tip:'날개로 바람을 일으킨다'},
  {id:'hole',name:'블랙홀악어',tier:'레어스크린',spr:'hole',cost:780,hp:450,atk:42,spd:45,range:130,cd:1.5,re:20,h:72,type:'multi',tip:'적을 빨아들인다'},
  {id:'iron',name:'철악어',tier:'스크린',spr:'iron',cost:230,hp:560,atk:14,spd:40,range:30,cd:1.4,re:8,h:58,type:'melee',tank:true,tip:'나사까지 박힌 철갑'},
  {id:'what',name:'왜악어',tier:'기본스크린',spr:'what',cost:100,hp:120,atk:13,spd:65,range:130,cd:1.2,re:3,h:50,type:'arrow',tip:'왜? 왜? 왜?'},
@@ -654,7 +654,7 @@ const UNITS=[
  {id:'gamer',name:'게임악어',tier:'슈퍼스크린',spr:'gamer',cost:420,hp:300,atk:13,spd:45,range:200,cd:1.0,re:12,h:80,type:'burst',tip:'누워서 게임으로 쏜다'},
  {id:'army',name:'군사악어',tier:'이벤트스크린',spr:'army',cost:240,hp:170,atk:9,spd:60,range:170,cd:1.2,re:7,h:58,type:'burst',tip:'세 발씩 쏜다'},
  {id:'gun',name:'총악어',tier:'이벤트스크린',spr:'gun',cost:260,hp:130,atk:30,spd:55,range:220,cd:1.4,re:8,h:56,type:'bullet',tip:'조준해서 탕'},
- {id:'ufo',name:'유에프오악어',tier:'슈퍼스크린',spr:'ufo',cost:520,hp:280,atk:34,spd:60,range:170,cd:1.3,re:14,h:66,type:'bullet',fly:120,tip:'접시를 타고 광선 발사'},
+ {id:'ufo',name:'유에프오악어',tier:'슈퍼스크린',spr:'ufo',cost:520,hp:280,atk:34,spd:60,range:170,cd:1.3,re:14,h:66,type:'bullet',fly:146,tip:'접시를 타고 광선 발사'},
  {id:'reaper',name:'저승사자악어',tier:'특별',spr:'reaper',cost:720,hp:350,atk:95,spd:60,range:70,cd:1.6,re:19,h:66,type:'multi',tip:'낫으로 한 번에 벤다'},
  {id:'train',name:'기차악어',tier:'슈퍼스크린',spr:'train',cost:500,hp:650,atk:32,spd:100,range:60,cd:1.2,re:14,h:62,type:'multi',tip:'칸마다 악어가 타고 있다'},
  {id:'kendo',name:'검도악어',tier:'슈퍼스크린',spr:'kendo',cost:320,hp:200,atk:46,spd:80,range:70,cd:1.0,re:10,h:54,type:'melee',tip:'긴 칼로 머리!'},
@@ -1131,17 +1131,17 @@ function renderMap(){
   let hereIdx=-1; STAGES.forEach((st,i)=>{ if(st.hidden||hereIdx>=0)return; if([1,2,3].some(s=>nodeStars(c,i,s)===0))hereIdx=i; });
   if(mapSel==null||!idxs.includes(mapSel))mapSel=idxs.includes(hereIdx)?hereIdx:idxs[0];
   const vis=idxs.map((i,k)=>pts[k]);
-  let html=`<path d="M${vis.map(p=>p.join(' ')).join(' L')}" fill="none" stroke="${HD?'#e2503a':'#d3d1c8'}" stroke-width="${HD?6:4}" stroke-dasharray="${HD?'14 10':'10 8'}"/>`; if(HD)$('stage').style.setProperty('--art-mapbg',`url(${G2.art('mapbg',908,232,wv)})`);
+  let html=`<path d="M${vis.map(p=>p.join(' ')).join(' L')}" fill="none" stroke="#d3d1c8" stroke-width="4" stroke-dasharray="10 8"/>`;
   idxs.forEach((i,k)=>{ const st=STAGES[i];
     const [x,y]=pts[k]; const stars=[1,2,3].reduce((a,s)=>a+nodeStars(c,i,s),0); const done=[1,2,3].every(s=>nodeStars(c,i,s)>0); const open=nodeOpen(c,i,1);
     const cls='node'+(open?'':' locked')+(done?' done':'')+(i===mapSel?' sel':'');
     html+=`<g class="${cls}" data-i="${i}" tabindex="${open?0:-1}" role="button" aria-label="${st.n}번 성 ${st.name}">
-      ${HD?G2.node(x,y,{open,done,sel:i===mapSel,color:st.color,sky:st.sky}):`<circle cx="${x}" cy="${y}" r="44" style="${open?`fill:${st.sky};stroke:${st.color}`:''}"/>`}
-      <g class="ico" transform="translate(${x} ${HD?y-2:y-6}) scale(${HD?0.72:0.9})" style="${open?`stroke:${st.color}`:''}">${ICON[st.scene]||''}</g>
+      <circle cx="${x}" cy="${y}" r="44" style="${open?`fill:${st.sky};stroke:${st.color}`:''}"/>
+      <g class="ico" transform="translate(${x} ${y-6}) scale(0.9)" style="${open?`stroke:${st.color}`:''}">${ICON[st.scene]||''}</g>
       <text x="${x}" y="${y+28}" style="font-size:16px">${st.n}번</text>
       <text class="lbl" x="${x}" y="${y+64}">${st.name}</text>
       <text x="${x}" y="${y+82}" style="font-size:15px;fill:#d9a441">${stars?'★'+stars+'/9':(st.allBoss?'보스':st.elem||'')}</text>
-      ${i===hereIdx?`<text class="here" x="${x}" y="${HD?(done?y-80:y-56):y-58}">▼ 현위치</text>`:''}</g>`;
+      ${i===hereIdx?`<text class="here" x="${x}" y="${y-58}">▼ 현위치</text>`:''}</g>`;
   });
   svg.innerHTML=html;
   svg.querySelectorAll('.node').forEach(n=>{
@@ -1241,7 +1241,7 @@ function renderDexHead(){
 }
 function renderDex(){
   renderDexHead();
-  let html=`<p class="notes"><b>2.0.</b> 도화지의 악어 ${UNITS.length}마리가 전부 들어왔다. 각자 생김새·공격·체력이 다르고, 처음에는 기본 친구 ${UNITS.filter(u=>START_TIERS.has(u.tier)).length}마리를 데리고 시작한다. 나머지는 캠프파이어에서 숯불로 만난다. 회색은 아직 못 만난 친구.</p>
+  let html=`<p class="notes"><b>3.0.</b> 도화지의 악어 ${UNITS.length}마리가 전부 들어왔다. 각자 생김새·공격·체력이 다르고, 처음에는 기본 친구 ${UNITS.filter(u=>START_TIERS.has(u.tier)).length}마리를 데리고 시작한다. 나머지는 캠프파이어에서 숯불로 만난다. 회색은 아직 못 만난 친구.</p>
   <div class="elemrule"><span class="tag elem-불">불</span>＞<span class="tag elem-나무">나무</span>＞<span class="tag elem-물">물</span>＞<span class="tag elem-돌">돌</span>＞<span class="tag elem-불">불</span><span class="small">상성이면 2배 · 불=화상, 물=둔화, 나무=묶기, 돌=기절</span></div>`;
   for(const t of TIER_ORDER){
     const us=UNITS.filter(u=>u.tier===t);
@@ -1408,6 +1408,8 @@ function hitBase(amt){
     B.waveT=B.t; banner(B.st.event?'침공 격퇴!':'토성 격파!'); setTimeout(()=>{ if(B&&B.over&&!$('s-battle').hidden) end(true,false); },1400); }
 }
 // can this ally reach that enemy? flying enemies need ranged / flying / tall friends
+// 바퀴로 굴러가는 악어: 뛰어오르지 않고 앞으로 들이받는다
+const WHEEL=new Set(['tankS','cannon','car','bike','train','digger','pond','mecha','gamer','mall','drum']);
 function canReach(u,o){ if(u.side!=='a'||!o.def.fly)return true; const d=u.def; return RANGED(d)||d.fly||d.type==='arc'||(u.h+14)>=o.def.fly; }
 function nearest(list,u,range){
   let best=null,bd=1e9;
@@ -1421,10 +1423,10 @@ function fire(u,kind,target,toBase,dmg,delay){
   const sx=u.x+u.face*u.hw*0.4, sy=u.y-u.h*0.5-(u.def.fly||0);
   const tx=target?target.x:EBASE_X, ty=target?target.y-target.h*0.5-(target.def.fly||0):EBASE_Y;
   const elem=u.def.elem||null;
-  if(kind==='arc'){ B.proj.push({kind,x:sx,y:sy,x0:sx,y0:sy,tx,ty:target?GROUND:EBASE_Y,toBase:!target,dmg,splash:u.def.splash||60,t:0,dur:0.9,delay:delay||0,elem}); sfx('shoot',80); return; }
+  if(kind==='arc'){ B.proj.push({kind,who:u.def.id,style:u.style,x:sx,y:sy,x0:sx,y0:sy,tx,ty:target?GROUND:EBASE_Y,toBase:!target,dmg,splash:u.def.splash||60,t:0,dur:0.9,delay:delay||0,elem}); sfx('shoot',80); return; }
   if(!delay)sfx('shoot',80);
   const dx=tx-sx,dy=ty-sy,L=Math.hypot(dx,dy)||1;
-  const style=u.style||kind; B.proj.push({kind,style,x:sx,y:sy,dx:dx/L,dy:dy/L,target:target||null,toBase:!target,spd:PROJ_SPD[style]||(kind==='bullet'?720:460),dmg,delay:delay||0,elem,ph:Math.random()*6});
+  const style=u.style||kind; B.proj.push({kind,style,who:u.def.id,x:sx,y:sy,dx:dx/L,dy:dy/L,target:target||null,toBase:!target,spd:PROJ_SPD[style]||(kind==='bullet'?720:460),dmg,delay:delay||0,elem,ph:Math.random()*6});
 }
 // 전투 중 기술: 쿨타임이 차면 다음 공격이 그 친구의 기술로 나간다
 function waveSkill(u,t){
@@ -1869,13 +1871,13 @@ function drawUnit(u){
   const h=u.h, w=h*img.width/img.height;
   const nativeRight=u.side==='a'?false:!d.flip;          // every pencil croc was drawn facing left
   const flip=(u.face>0)!==nativeRight;
-  const lx=u.lunge>0?u.face*8*(u.lunge/0.2):0;
-  const fly=d.fly?d.fly+Math.sin(B.t*3+u.x*0.02+(u.bob||0))*5-(u.dip>0?40*Math.sin(Math.PI*u.dip/0.35):0):0;
-  const hopY=u.hop>0?70*Math.sin(Math.PI*(1-u.hop/0.35)):0;
+  const lx=u.lunge>0?u.face*8*(u.lunge/0.2):u.hop>0&&u.side==='a'&&WHEEL.has(u.def.id)?u.face*16*Math.sin(Math.PI*(1-u.hop/0.35)):0;
+  const fly=d.fly?d.fly+Math.sin(B.t*(2.2+d.fly%5*0.4)+u.x*0.02+(u.bob||0))*(4+d.fly%7)-(u.dip>0?40*Math.sin(Math.PI*u.dip/0.35):0):0;
+  const wheel=u.side==='a'&&WHEEL.has(d.id), hopY=u.hop>0&&!wheel?70*Math.sin(Math.PI*(1-u.hop/0.35)):0;
   const base=u.y-fly-hopY;
   if(HD)G2.under(u,w,h,base);
   ctx.save(); ctx.globalAlpha=Math.max(0,Math.min(1,u.fade))*(u.temp!=null?0.55:1);
-  ctx.translate(u.x+lx,base); if(HD)G2.turn(u,flip); else if(flip)ctx.scale(-1,1);
+  ctx.translate(u.x+lx,base); if(flip)ctx.scale(-1,1);
   if(u.def.body){ ctx.rotate(-Math.PI/2); ctx.translate(h*0.45,w*0.15); ctx.globalAlpha*=0.8; }
   if(u.dead)ctx.rotate(u.rot||0);
   if(u.grow>0){ const q=Math.sin(Math.PI*u.grow/0.45); ctx.translate(u.face*30*q*(flip?-1:1),0); ctx.scale(1+0.35*q,1+0.35*q); }
