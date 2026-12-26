@@ -8,6 +8,7 @@ Every PNG under assets/sprites and assets/bosses is inlined, so index.html runs 
 assets/hd/*.webp (새 그래픽) goes into hd.js, which index.html loads only when 상·중·하 is used.
 """
 import base64, hashlib, json, pathlib, sys
+import paper   # 종이 모양 버튼·카드 그림
 
 root = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://amaddaofficial.github.io/alligator/"   # GitHub Pages address (owner.github.io/repo/)
@@ -62,7 +63,7 @@ def build(bare: bool) -> str:
     t = (root / "src/game.template.html").read_text(encoding="utf-8")
     # 새 그래픽: 그리기 코드(src/gfx2.js)와 화면 꾸밈(src/gfx2.css)은 본문에, 그림 묶음은 hd.js로 따로
     t = t.replace("/*__GFX2__*/", (root / "src/gfx2.js").read_text(encoding="utf-8"))
-    t = t.replace("/*__CSS2__*/", (root / "src/gfx2.css").read_text(encoding="utf-8"))
+    t = t.replace("/*__CSS2__*/", paper.expand((root / "src/gfx2.css").read_text(encoding="utf-8")))
     pack = hd_pack()
     (root / "hd.js").write_text(pack, encoding="utf-8")
     t = t.replace("__HDV__", hashlib.md5(pack.encode()).hexdigest()[:8])

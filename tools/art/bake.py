@@ -18,17 +18,19 @@ src.pop('title_hand',None)
 t=open(A+'../src/game.template.html').read()
 elem=dict(re.findall(r"spr:'(\w+)'[^\n]*?elem:'(.)",t))
 SH={'불':(255,214,190),'물':(196,222,246),'나':(206,232,196),'돌':(226,214,196)}
-def finish(rgba,name,boss):
+def finish(rgba,name,boss):   # 종이 인형: 납작한 도화지 + 가위로 오린 흰 테두리 + 두께 한 줄. 음영은 넣지 않는다
     a=rgba[...,3].astype(np.float32)/255; H,W=a.shape
-    sil=(a>0.5).astype(np.uint8); ow=5 if not boss else 6
-    big=cv2.dilate(sil,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*ow+1,2*ow+1))); big=cv2.GaussianBlur(big.astype(np.float32),(0,0),1.3); big=np.clip((big-.25)*2,0,1)
-    dist=cv2.distanceTransform(sil,cv2.DIST_L2,5); R=max(14,0.10*max(H,W))
-    inset=np.clip(dist/R,0,1); up=np.roll(cv2.GaussianBlur(sil.astype(np.float32),(0,0),R*.55),(-int(R*.5),-int(R*.35)),(0,1))   # light from the upper left
-    sh=np.clip((1-up)*1.25,0,1)*np.clip(1-inset*.25,0,1); sh=cv2.GaussianBlur(sh,(0,0),4)[...,None]*sil[...,None]
-    tint=np.array(SH.get(elem.get(name,''),(214,212,228)),np.float32)/255
-    col=rgba[...,:3].astype(np.float32)/255; col=col*(1-sh+sh*tint)
-    out=col*a[...,None]+1.0*(1-a[...,None])
-    return np.dstack([out*255,big*255]).clip(0,255).astype(np.uint8)
+    sil=(a>0.5).astype(np.uint8); ow=5 if not boss else 7
+    big=cv2.dilate(sil,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*ow+1,2*ow+1)))
+    cs,_=cv2.findContours(big,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE); cutm=np.zeros((H,W),np.uint8)   # 가위질: 곡선을 짧은 직선으로
+    for c in cs:
+        p=cv2.approxPolyDP(c,1.5 if not boss else 2.2,True); cv2.fillPoly(cutm,[p],1,lineType=cv2.LINE_8)
+    big=np.maximum(cutm,cv2.dilate(sil,np.ones((3,3),np.uint8)))
+    sm=lambda m:np.clip((cv2.GaussianBlur(m.astype(np.float32),(0,0),0.9)-.3)*2.5,0,1)
+    top=sm(big); M=np.float32([[1,0,2],[0,1,3]]); th=sm(cv2.warpAffine(big,M,(W,H)))
+    col=rgba[...,:3].astype(np.float32)/255; paper=np.array([1,.992,.965],np.float32); edge=np.array([.70,.63,.55],np.float32)
+    face=(col*paper)*a[...,None]+paper*(1-a[...,None]); A=np.maximum(top,th)
+    out=face*top[...,None]+edge*(1-top[...,None]); return np.dstack([out*255,A*255]).clip(0,255).astype(np.uint8)
 only=sys.argv[1:]
 with sync_playwright() as p:
     b=p.chromium.launch(); g=b.new_page(); tot=0
@@ -38,7 +40,7 @@ with sync_playwright() as p:
         if im.ndim==2: im=cv2.cvtColor(im,cv2.COLOR_GRAY2BGRA)
         h,w=im.shape[:2]; M=620 if boss else (420 if w/h>1.7 else 330)
         if n in('huge','castle','mountain','mecha','pyramid','mall'): M=520
-        z=M/max(h,w); w2,h2=round(w*z),round(h*z); pad=8
+        z=M/max(h,w); w2,h2=round(w*z),round(h*z); pad=11
         if n=='colored':
             r=Image.open(f).convert('RGBA').resize((w2,h2),Image.LANCZOS); r=np.array(r)
         else:

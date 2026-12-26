@@ -1,6 +1,6 @@
 <title>악어악어 점령</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Do+Hyeon&display=swap">
 <style>
 /* Layout: one fixed 960×540 landscape stage, scaled to fit (rotated 90° on a portrait phone). Menus are DOM, battles are canvas.
    World: a child's pencil drawings on white paper — every character is one of those drawings, cut from the photos. Single light "paper" theme by design. */
@@ -258,7 +258,7 @@ p{margin:0;line-height:1.35}
 #bctl{position:absolute;left:0;right:0;bottom:0;height:110px;display:flex;justify-content:space-between;align-items:center;padding:8px 18px;pointer-events:none}
 #bctl .grp{display:flex;gap:12px;pointer-events:auto}
 .key{position:relative;width:96px;height:86px;border:3px solid var(--ink);background:#fff;border-radius:14px 12px 16px 10px / 12px 16px 10px 14px;box-shadow:3px 3px 0 var(--line);
-  font-family:var(--display);font-weight:700;font-size:28px;color:var(--ink);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;align-items:center;justify-content:center;padding:0}
+  font-family:var(--display);font-weight:700;font-size:23px;white-space:nowrap;color:var(--ink);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;align-items:center;justify-content:center;padding:0}
 .key svg{width:40px;height:40px;fill:var(--ink)}
 .key .kb{position:absolute;right:6px;top:4px;font-size:13px;font-weight:400;color:var(--pencil)}
 .key.down{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line);background:#fff6e4}
@@ -329,7 +329,7 @@ p{margin:0;line-height:1.35}
   <section class="screen" id="s-diff" hidden>
     <div class="topbar"><h2>어디까지 점령할까?</h2><button class="btn ghost" data-go="s-title">처음으로</button></div>
     <div class="choices">
-      <div class="gset new"><div class="ghead"><h3>새 그래픽</h3><p class="small">다듬은 그림 · 새 배경과 효과</p></div>
+      <div class="gset new"><div class="ghead"><h3>새 그래픽</h3><p class="small">색종이로 만든 입체책</p></div>
         <div class="diffcard" data-diff="소" data-gfx="1"><img alt="" id="di-n소"><b>하</b><div><p>적이 조금 온다</p><p class="cleared" id="cl-n소"></p></div></div>
         <div class="diffcard" data-diff="중" data-gfx="1"><img alt="" id="di-n중"><b>중</b><div><p>적이 두 배로 온다</p><p class="cleared" id="cl-n중"></p></div></div>
         <div class="diffcard" data-diff="대" data-gfx="1"><img alt="" id="di-n대"><b>상</b><div><p>100마리가 쏟아진다</p><p class="cleared" id="cl-n대"></p></div></div>
@@ -519,11 +519,11 @@ let SRC=SRC0, IMG=IMG0, HD=false, SRC1=null, IMG1=null, hdWait=null;
 function loadHd(){   // 새 그래픽 그림 묶음은 고를 때(또는 난이도 화면에서 미리) 한 번만 받는다
   if(SRC1)return Promise.resolve(true); if(hdWait)return hdWait;
   hdWait=new Promise(res=>{ const el=document.createElement('script'); el.src='hd.js?v=__HDV__'; el.onload=()=>{ if(!window.__HD){res(false);return;}
-      SRC1=Object.assign({},SRC0,window.__HD); IMG1={}; const wait=[]; for(const k in SRC1){ if(!window.__HD[k]){IMG1[k]=IMG0[k];continue;} const im=new Image(); im.src=SRC1[k]; IMG1[k]=im; } res(true); };
+      SRC1=Object.assign({},SRC0,window.__HD); IMG1={}; const wait=[]; for(const k in SRC1){ if(!window.__HD[k]){IMG1[k]=IMG0[k];continue;} const im=new Image(); im.src=SRC1[k]; IMG1[k]=im; } Promise.all(['croc_a','angel','dino','dragonB','money'].map(k=>IMG1[k].decode().catch(()=>{}))).then(()=>res(true)); };
     el.onerror=()=>{ hdWait=null; el.remove(); res(false); }; document.head.appendChild(el); });
   return hdWait;
 }
-function setGfx(on){ HD=!!(on&&SRC1); SRC=HD?SRC1:SRC0; IMG=HD?IMG1:IMG0; if(HD)document.getElementById('stage').style.setProperty('--menubg',`url(${G2.menuBg()})`); document.getElementById('stage').classList.toggle('hd',HD); document.getElementById('title-croc').src=SRC.croc_a; document.getElementById('tile-party').src=SRC.croc_a; }
+function setGfx(on){ HD=!!(on&&SRC1); SRC=HD?SRC1:SRC0; IMG=HD?IMG1:IMG0; if(HD)G2.dress(); document.getElementById('stage').classList.toggle('hd',HD); document.getElementById('title-croc').src=SRC.croc_a; document.getElementById('tile-party').src=SRC.croc_a; }
 
 // ---------- the roster ----------
 // type: melee | spin(양쪽 범위) | multi(앞쪽 범위) | arrow | bullet | burst(3연사) | arc(포탄, 범위) | deliver(토성까지 달려가 폭발)
@@ -626,21 +626,21 @@ const UNITS=[
  {id:'eva',name:'에바악어',tier:'특별',spr:'eva',cost:600,hp:380,atk:50,spd:60,range:130,cd:1.4,re:16,h:60,type:'burst',tip:'장비 많음'},
  {id:'eva2',name:'에바악어2',tier:'특별',spr:'eva2',cost:800,hp:700,atk:90,spd:45,range:70,cd:1.6,re:22,h:90,type:'multi',tip:'집게 괴물'},
  {id:'colored',name:'유일 색깔 악어',tier:'특별',spr:'colored',cost:500,hp:420,atk:60,spd:65,range:50,cd:1.2,re:14,h:80,type:'melee',tip:'유일하게 색이 있다'},
- // 도화지 4장에서 온 새 친구 66 (전부 이벤트=파랑 이상)
- {id:'nature',name:'자연악어',tier:'이벤트스크린',spr:'nature',cost:190,hp:200,atk:16,spd:60,range:60,cd:1.2,re:6,h:58,type:'multi',elem:'나무',tip:'덩굴 같은 발로 묶는다'},
+ // 도화지 4장에서 온 새 친구 66 (종이에 등급이 적힌 악어는 적힌 대로, 안 적힌 악어는 이벤트=파랑 이상)
+ {id:'nature',name:'자연악어',tier:'스크린',spr:'nature',cost:190,hp:200,atk:16,spd:60,range:60,cd:1.2,re:6,h:58,type:'multi',elem:'나무',tip:'덩굴 같은 발로 묶는다'},
  {id:'life',name:'목숨악어',tier:'슈퍼스크린',spr:'life',cost:380,hp:300,atk:24,spd:60,range:40,cd:1.1,re:11,h:58,type:'melee',revive:true,tip:'쓰러져도 한 번 다시 일어난다'},
- {id:'sand',name:'모래악어',tier:'이벤트스크린',spr:'sand',cost:170,hp:190,atk:18,spd:55,range:80,cd:1.3,re:6,h:56,type:'multi',elem:'돌',tip:'모래를 뿌려 기절시킨다'},
- {id:'merong',name:'메롱악어',tier:'이벤트스크린',spr:'merong',cost:120,hp:130,atk:14,spd:70,range:75,cd:1.0,re:4,h:54,type:'melee',tip:'긴 혀로 메롱'},
+ {id:'sand',name:'모래악어',tier:'스크린',spr:'sand',cost:170,hp:190,atk:18,spd:55,range:80,cd:1.3,re:6,h:56,type:'multi',elem:'돌',tip:'모래를 뿌려 기절시킨다'},
+ {id:'merong',name:'메롱악어',tier:'기본스크린',spr:'merong',cost:120,hp:130,atk:14,spd:70,range:75,cd:1.0,re:4,h:54,type:'melee',tip:'긴 혀로 메롱'},
  {id:'star',name:'별악어',tier:'레어스크린',spr:'star',cost:620,hp:330,atk:26,spd:65,range:190,cd:1.3,re:17,h:72,type:'burst',tip:'별을 세 개씩 쏜다'},
- {id:'mic',name:'마이크악어',tier:'이벤트스크린',spr:'mic',cost:260,hp:170,atk:15,spd:55,range:130,cd:1.1,re:8,h:54,type:'multi',tip:'마이크 두 개로 크게'},
+ {id:'mic',name:'마이크악어',tier:'스크린',spr:'mic',cost:260,hp:170,atk:15,spd:55,range:130,cd:1.1,re:8,h:54,type:'multi',tip:'마이크 두 개로 크게'},
  {id:'math',name:'수학악어',tier:'이벤트스크린',spr:'math',cost:240,hp:150,atk:24,spd:55,range:160,cd:1.3,re:7,h:60,type:'arrow',tip:'숫자를 쏜다'},
- {id:'wing',name:'날개악어',tier:'이벤트스크린',spr:'wing',cost:210,hp:130,atk:18,spd:95,range:45,cd:1.0,re:6,h:66,type:'melee',fly:85,tip:'날개로 바람을 일으킨다'},
+ {id:'wing',name:'날개악어',tier:'스크린',spr:'wing',cost:210,hp:130,atk:18,spd:95,range:45,cd:1.0,re:6,h:66,type:'melee',fly:85,tip:'날개로 바람을 일으킨다'},
  {id:'hole',name:'블랙홀악어',tier:'레어스크린',spr:'hole',cost:780,hp:450,atk:42,spd:45,range:130,cd:1.5,re:20,h:72,type:'multi',tip:'적을 빨아들인다'},
- {id:'iron',name:'철악어',tier:'이벤트스크린',spr:'iron',cost:230,hp:560,atk:14,spd:40,range:30,cd:1.4,re:8,h:58,type:'melee',tank:true,tip:'나사까지 박힌 철갑'},
- {id:'what',name:'왜악어',tier:'이벤트스크린',spr:'what',cost:100,hp:120,atk:13,spd:65,range:130,cd:1.2,re:3,h:50,type:'arrow',tip:'왜? 왜? 왜?'},
- {id:'tooth',name:'이빨악어',tier:'이벤트스크린',spr:'tooth',cost:220,hp:170,atk:36,spd:65,range:40,cd:1.2,re:7,h:56,type:'melee',tip:'이빨이 크다'},
- {id:'mask',name:'마스크악어',tier:'이벤트스크린',spr:'mask',cost:110,hp:280,atk:8,spd:50,range:28,cd:1.2,re:4,h:54,type:'melee',tank:true,tip:'마스크를 써서 튼튼하다'},
- {id:'bat',name:'야구배트악어',tier:'이벤트스크린',spr:'bat',cost:250,hp:180,atk:40,spd:60,range:55,cd:1.5,re:8,h:58,type:'melee',tip:'방망이로 날려 버린다'},
+ {id:'iron',name:'철악어',tier:'스크린',spr:'iron',cost:230,hp:560,atk:14,spd:40,range:30,cd:1.4,re:8,h:58,type:'melee',tank:true,tip:'나사까지 박힌 철갑'},
+ {id:'what',name:'왜악어',tier:'기본스크린',spr:'what',cost:100,hp:120,atk:13,spd:65,range:130,cd:1.2,re:3,h:50,type:'arrow',tip:'왜? 왜? 왜?'},
+ {id:'tooth',name:'이빨악어',tier:'스크린',spr:'tooth',cost:220,hp:170,atk:36,spd:65,range:40,cd:1.2,re:7,h:56,type:'melee',tip:'이빨이 크다'},
+ {id:'mask',name:'마스크악어',tier:'기본스크린',spr:'mask',cost:110,hp:280,atk:8,spd:50,range:28,cd:1.2,re:4,h:54,type:'melee',tank:true,tip:'마스크를 써서 튼튼하다'},
+ {id:'bat',name:'야구배트악어',tier:'스크린',spr:'bat',cost:250,hp:180,atk:40,spd:60,range:55,cd:1.5,re:8,h:58,type:'melee',tip:'방망이로 날려 버린다'},
  {id:'alien',name:'외계인악어',tier:'이벤트스크린',spr:'alien',cost:240,hp:140,atk:24,spd:65,range:180,cd:1.3,re:7,h:56,type:'bullet',tip:'초록 광선을 쏜다'},
  {id:'worker',name:'공사악어',tier:'이벤트스크린',spr:'worker',cost:160,hp:260,atk:18,spd:50,range:34,cd:1.2,re:6,h:54,type:'melee',tip:'안전모를 꼭 쓴다'},
  {id:'digger',name:'포크레인악어',tier:'슈퍼스크린',spr:'digger',cost:480,hp:480,atk:58,spd:32,range:90,cd:2.0,re:14,h:92,type:'multi',tip:'삽으로 퍼서 내려친다'},
@@ -799,7 +799,7 @@ function skillRule(u){
   if(u.h>=100)return 'stomp'; if((u.hits||0)>=2)return 'flurry'; if(u.type==='multi')return 'sweep'; if(u.atk>=60)return 'quake'; if(u.hp>=300)return 'shield'; return 'slash';
 }
 const TIER_ORDER=['기본스크린','스크린','이벤트스크린','슈퍼스크린','레어스크린','특별'];
-const TIER_W={'기본스크린':0,'스크린':42,'이벤트스크린':30,'슈퍼스크린':15,'특별':8,'레어스크린':5};   // 기본스크린 20마리는 처음부터, 나머지는 캠프파이어
+const TIER_W={'기본스크린':0,'스크린':42,'이벤트스크린':30,'슈퍼스크린':15,'특별':8,'레어스크린':5};   // 기본스크린은 처음부터, 나머지는 캠프파이어
 const START_TIERS=new Set(['기본스크린']);
 const DEFAULT_PARTY=['croc','basic','sad','angry','tank','pillow','sword','archer','grass','cannon'];
 // 공격 모션: 친구마다 하나. 없으면 공격 방식(type)으로 정한다
@@ -1131,17 +1131,17 @@ function renderMap(){
   let hereIdx=-1; STAGES.forEach((st,i)=>{ if(st.hidden||hereIdx>=0)return; if([1,2,3].some(s=>nodeStars(c,i,s)===0))hereIdx=i; });
   if(mapSel==null||!idxs.includes(mapSel))mapSel=idxs.includes(hereIdx)?hereIdx:idxs[0];
   const vis=idxs.map((i,k)=>pts[k]);
-  let html=`<path d="M${vis.map(p=>p.join(' ')).join(' L')}" fill="none" stroke="#d3d1c8" stroke-width="4" stroke-dasharray="10 8"/>`;
+  let html=`<path d="M${vis.map(p=>p.join(' ')).join(' L')}" fill="none" stroke="${HD?'#e2503a':'#d3d1c8'}" stroke-width="${HD?6:4}" stroke-dasharray="${HD?'14 10':'10 8'}"/>`; if(HD)$('stage').style.setProperty('--art-mapbg',`url(${G2.art('mapbg',908,232,wv)})`);
   idxs.forEach((i,k)=>{ const st=STAGES[i];
     const [x,y]=pts[k]; const stars=[1,2,3].reduce((a,s)=>a+nodeStars(c,i,s),0); const done=[1,2,3].every(s=>nodeStars(c,i,s)>0); const open=nodeOpen(c,i,1);
     const cls='node'+(open?'':' locked')+(done?' done':'')+(i===mapSel?' sel':'');
     html+=`<g class="${cls}" data-i="${i}" tabindex="${open?0:-1}" role="button" aria-label="${st.n}번 성 ${st.name}">
-      <circle cx="${x}" cy="${y}" r="44" style="${open?`fill:${st.sky};stroke:${st.color}`:''}"/>
-      <g class="ico" transform="translate(${x} ${y-6}) scale(0.9)" style="${open?`stroke:${st.color}`:''}">${ICON[st.scene]||''}</g>
+      ${HD?G2.node(x,y,{open,done,sel:i===mapSel,color:st.color,sky:st.sky}):`<circle cx="${x}" cy="${y}" r="44" style="${open?`fill:${st.sky};stroke:${st.color}`:''}"/>`}
+      <g class="ico" transform="translate(${x} ${HD?y-2:y-6}) scale(${HD?0.72:0.9})" style="${open?`stroke:${st.color}`:''}">${ICON[st.scene]||''}</g>
       <text x="${x}" y="${y+28}" style="font-size:16px">${st.n}번</text>
       <text class="lbl" x="${x}" y="${y+64}">${st.name}</text>
       <text x="${x}" y="${y+82}" style="font-size:15px;fill:#d9a441">${stars?'★'+stars+'/9':(st.allBoss?'보스':st.elem||'')}</text>
-      ${i===hereIdx?`<text class="here" x="${x}" y="${y-58}">▼ 현위치</text>`:''}</g>`;
+      ${i===hereIdx?`<text class="here" x="${x}" y="${HD?(done?y-80:y-56):y-58}">▼ 현위치</text>`:''}</g>`;
   });
   svg.innerHTML=html;
   svg.querySelectorAll('.node').forEach(n=>{
@@ -1241,7 +1241,7 @@ function renderDexHead(){
 }
 function renderDex(){
   renderDexHead();
-  let html=`<p class="notes"><b>2.0.</b> 도화지의 악어 ${UNITS.length}마리가 전부 들어왔다. 각자 생김새·공격·체력이 다르고, 처음에는 기본 친구 20마리를 데리고 시작한다. 나머지는 캠프파이어에서 숯불로 만난다. 회색은 아직 못 만난 친구.</p>
+  let html=`<p class="notes"><b>2.0.</b> 도화지의 악어 ${UNITS.length}마리가 전부 들어왔다. 각자 생김새·공격·체력이 다르고, 처음에는 기본 친구 ${UNITS.filter(u=>START_TIERS.has(u.tier)).length}마리를 데리고 시작한다. 나머지는 캠프파이어에서 숯불로 만난다. 회색은 아직 못 만난 친구.</p>
   <div class="elemrule"><span class="tag elem-불">불</span>＞<span class="tag elem-나무">나무</span>＞<span class="tag elem-물">물</span>＞<span class="tag elem-돌">돌</span>＞<span class="tag elem-불">불</span><span class="small">상성이면 2배 · 불=화상, 물=둔화, 나무=묶기, 돌=기절</span></div>`;
   for(const t of TIER_ORDER){
     const us=UNITS.filter(u=>u.tier===t);
@@ -1268,12 +1268,12 @@ $('evt-btn').addEventListener('click',()=>{sfx('tap');startBattle(EVENT_I);});
 $('evt-btn2').addEventListener('click',()=>{sfx('tap');startBattle(EVENT2_I);});
 
 // ---------- campfire gacha ----------
-function renderFire(){$('wallet-fire').innerHTML=walletHtml();$('fire-btn').disabled=S.charcoal<1;$('fire-reveal').textContent=S.charcoal<1?'숯불이 없다. 성을 점령하면 생긴다':'숯불 1개로 새 친구를 부른다';$('fire-reveal').classList.remove('pop','rare');$('fire-img').src=SRC.croc_b;$('fire-img').classList.remove('sil');$('firebox').classList.remove('flare');$('firebox').style.setProperty('--fs','1');$('fire-sub').textContent='스크린 42% · 이벤트 30% · 슈퍼 15% · 특별 8% · 레어 5% · 없는 친구가 먼저, 겹치면 XP 40';}
+function renderFire(){$('wallet-fire').innerHTML=walletHtml();$('fire-btn').disabled=S.charcoal<1;$('fire-reveal').textContent=S.charcoal<1?'숯불이 없다. 성을 점령하면 생긴다':'숯불 1개로 새 친구를 부른다';$('fire-reveal').classList.remove('pop','rare');$('fire-img').src=SRC.croc_b;$('fire-img').classList.remove('sil');$('firebox').classList.remove('flare');$('firebox').style.setProperty('--fs','1');$('fire-sub').textContent='스크린 42% · 이벤트 30% · 슈퍼 15% · 특별 8% · 레어 5% · 있는 친구가 또 나오면 XP 40';}
 $('fire-btn').addEventListener('click',()=>{ $('firebox').classList.remove('newone','dupe'); $('firebox').querySelectorAll('.spark,.newstamp').forEach(x=>x.remove());
   if(S.charcoal<1)return; S.charcoal--; sfx('gacha'); vib([30,40,30,40,80]);
   let r=Math.random()*100, tier=TIER_ORDER[0];
   for(const t of TIER_ORDER){ if(r<TIER_W[t]){tier=t;break;} r-=TIER_W[t]; }
-  const pool=UNITS.filter(u=>u.tier===tier&&!u.noGet&&!START_TIERS.has(u.tier)); const fresh=pool.filter(u=>!S.owned.includes(u.id)); const from=fresh.length?fresh:pool, u=from[Math.floor(Math.random()*from.length)];   // 아직 없는 친구를 먼저
+  const pool=UNITS.filter(u=>u.tier===tier&&!u.noGet&&!START_TIERS.has(u.tier)); const u=pool[Math.floor(Math.random()*pool.length)];   // 순수 확률: 있는 친구도 똑같이 나온다 — 모을수록 새 친구가 드물어진다
   const isNew=!S.owned.includes(u.id); if(isNew)S.owned.push(u.id); else addXp(40); save();
   const rare=tier==='레어스크린'||tier==='특별'||tier==='슈퍼스크린';
   const el=$('fire-reveal'), box=$('firebox'), img=$('fire-img');
@@ -1875,7 +1875,7 @@ function drawUnit(u){
   const base=u.y-fly-hopY;
   if(HD)G2.under(u,w,h,base);
   ctx.save(); ctx.globalAlpha=Math.max(0,Math.min(1,u.fade))*(u.temp!=null?0.55:1);
-  ctx.translate(u.x+lx,base); if(flip)ctx.scale(-1,1);
+  ctx.translate(u.x+lx,base); if(HD)G2.turn(u,flip); else if(flip)ctx.scale(-1,1);
   if(u.def.body){ ctx.rotate(-Math.PI/2); ctx.translate(h*0.45,w*0.15); ctx.globalAlpha*=0.8; }
   if(u.dead)ctx.rotate(u.rot||0);
   if(u.grow>0){ const q=Math.sin(Math.PI*u.grow/0.45); ctx.translate(u.face*30*q*(flip?-1:1),0); ctx.scale(1+0.35*q,1+0.35*q); }
@@ -2071,11 +2071,13 @@ function startBoss(u){
   BF={st,u,tr,t:0,bosses,boss:bosses[0],name:bosses.map(b=>b.name).join(' + '),shake:0,
     p:{x:720,y:GROUND-(tr.hover||0),vy:0,face:-1,hearts:tr.hearts,max:tr.hearts,inv:0,atkT:0,atkCd:0,h:tr.h,hw:tr.h*pr*0.5,kb:0,dead:false,jumps:0,stunT:0,napT:0,slowT:0,flurry:0,flurryT:0,sweepT:0,stompDown:false},
     haz:[],fx:[],proj:[],bombs:[],clones:[],over:false,bannerT:0,hits:0,stop:0,sk:{cd:0,max:8,t:0},rainT:0,freezeT:0,slowT:0};
-  $('skill-btn').firstChild.textContent=tr.skill.n;
+  $('skill-btn').firstChild.textContent=tr.skill.n; fitKeys();
   bossBanner(dbl?`${bosses[0].name}, ${bosses[1].name} 등장!`:`${bosses[0].name} 등장!`); sfx('danger'); vib([50,50,50,50,120]);
   if(!S.tut.boss){ S.tut.boss=true; save(); hintB('◀ ▶ 이동 · 점프 두 번이면 2단 점프 · 공격! 주황 글씨가 뜨면 피할 준비',300,380); setTimeout(()=>hintB(null),6000); } else hintB(null);
   show('s-boss'); bLast=performance.now(); cancelAnimationFrame(bRaf); bRaf=requestAnimationFrame(bloop);
 }
+// 버튼 글자는 칸 안에 한 줄로: 긴 기술 이름은 그만큼 작게
+function fitKeys(){ const m=document.createElement('canvas').getContext('2d'); document.querySelectorAll('#bctl .key').forEach(k=>{ const s=(k.firstChild&&k.firstChild.nodeType===3?k.firstChild.textContent:'').trim(); if(!s)return; const f=getComputedStyle(k).fontFamily; m.font=`700 20px ${f}`; k.style.fontSize=Math.max(11,Math.min(23,Math.floor(20*78/Math.max(1,m.measureText(s).width))))+'px'; }); }
 function bossBanner(t,c){$('bbanner').textContent=t;$('bbanner').style.color=c||'';$('bbanner').classList.add('on');BF.bannerT=1.8;}
 $('bretreat').addEventListener('click',()=>{if(BF)BF.over=true;show('s-map');});
 
