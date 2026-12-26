@@ -12,7 +12,7 @@
 .hd .tile .small{color:#4d4537}
 .hd .tool,.hd .shopitem,.hd .stat,.hd .tg,.hd .homebox{border-width:3px;border-color:var(--ink);border-radius:12px;box-shadow:0 5px 0 rgba(38,35,31,.5)}
 .hd .stat{border-radius:10px;box-shadow:0 3px 0 rgba(38,35,31,.5)}
-.hd .roster,.hd .dex{background:rgba(255,255,255,.55);border-radius:12px;padding:10px}
+.hd .roster,.hd .dex{background:rgba(255,255,255,.55);border-radius:12px;padding:10px 26px 10px 10px}
 .hd .dex .notes{color:var(--ink)}
 .hd .card,.hd .slot,.hd .pick{border-width:3px;border-radius:11px}
 .hd .slot{background:rgba(255,255,255,.75);border-color:#8a7d62}
