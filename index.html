@@ -179,7 +179,7 @@ p{margin:0;line-height:1.35}
 #pair-strip .pl{font-family:var(--display);font-size:20px;white-space:nowrap}
 #pair-strip .pcs:has(.pchip:nth-child(5)) .pchip{padding:8px 7px;font-size:13.5px}
 #pair-strip .pcs{display:flex;gap:7px;flex:1;min-width:0;overflow-x:auto;padding:2px;touch-action:pan-x;scrollbar-width:none}
-#pair-strip .pn{font-size:12.5px;line-height:1.1;color:var(--pencil);text-align:right;white-space:nowrap}
+#pair-strip .pn{font-size:14px;line-height:1.15;color:var(--ink);text-align:right;white-space:nowrap}
 .pchip{position:relative;flex:none;font-size:14.5px;line-height:1;padding:8px 10px;white-space:nowrap;background:color-mix(in srgb,var(--pc) 13%,#fff);border-radius:9px;color:var(--ink)}
 .pchip .ants{inset:1.5px;width:calc(100% - 3px)!important;height:calc(100% - 3px)!important}.pchip .ants rect{stroke-width:1.7;stroke-dasharray:4 4}
 .pchip b{font-family:var(--display)}.pchip i{font-style:normal;color:var(--pencil);margin-left:7px;font-size:13px}
@@ -1402,7 +1402,7 @@ function stepPairs(){
   on.forEach((ids,g)=>{ const t=pairTier(ids.length), p=PAIRS[g]; if(!t)return; key+=g+':'+t+':'+ids.length+' '; if(t>(B.pairs[g]||0)){ const us=B.allies.filter(u=>!u.dead&&ids.includes(u.def.id)), x=us.reduce((a,u)=>a+u.x,0)/us.length, top=Math.min(...us.map(u=>u.y-u.h-(u.def.fly||0))); B.fx=B.fx.filter(f=>!(f.kind==='pair'&&f.g===g)); const nth=B.fx.filter(f=>f.kind==='pair').length; B.fx.push({g,x,y:top-34-nth*56,t:1.5,kind:'pair',s:`${p.n} 짝꿍!`,s2:pairText(p,t),c:p.c}); for(const u of us)u.pop=0.3; sfx('levelup',200); vib([20,20,40]); } });
   const nx={}; on.forEach((ids,g)=>{ nx[g]=pairTier(ids.length); }); B.pairs=nx;
   for(const u of B.allies){ if(u.dead||u.temp!=null||u.def.body)continue; const g=PAIR_OF[u.def.id], t=nx[g]||0; if(t===(u.pt||0))continue; const p=PAIRS[g], add=pairPct(p,t)/100, h=1+(p.t==='atk'?0:add), r=h/(u.ph||1); u.max*=r; u.hp*=r; u.ph=h; u.pa=1+(p.t==='hp'?0:add); u.pt=t; }
-  if(key!==B.pairKey){ B.pairKey=key; let html=''; on.forEach((ids,g)=>{ const t=pairTier(ids.length),p=PAIRS[g]; if(t)html+=`<span class="pchip on" style="--pc:${p.c}">${ANTS}<b>${p.n} ${ids.length}</b> ${pairText(p,t)}</span>`; }); $('pairhud').innerHTML=html;
+  if(key!==B.pairKey){ B.pairKey=key; let html=''; on.forEach((ids,g)=>{ const t=pairTier(ids.length),p=PAIRS[g]; if(t)html+=`<span class="pchip on" style="--pc:${p.c}">${ANTS}<b>${p.n}</b> ${pairText(p,t)}</span>`; }); $('pairhud').innerHTML=html;
     $('bar').querySelectorAll('.ubtn.pair').forEach(b=>b.classList.toggle('live',(nx[PAIR_OF[b.dataset.u]]||0)>0&&on.get(PAIR_OF[b.dataset.u]).includes(b.dataset.u))); }
 }
 function drawPairRing(u){ const p=PAIRS[PAIR_OF[u.def.id]]; ctx.save(); ctx.globalAlpha=Math.max(0,Math.min(1,u.fade)); ctx.lineCap='butt'; for(const [w,c] of [[3.6,'#fffaf0'],[1.9,p.c]]){ ctx.setLineDash([5,4]); ctx.lineDashOffset=-B.t*14; ctx.lineWidth=w; ctx.strokeStyle=c; ctx.beginPath(); ctx.ellipse(u.x,GROUND+2,Math.max(22,u.hw*0.95),7.5,0,0,Math.PI*2); ctx.stroke(); } ctx.restore(); }
@@ -1421,8 +1421,8 @@ function renderPartyRow(){
     h+=u?`<div class="slot filled${pt?' pair':''}" data-u="${u.id}" role="button" tabindex="0"${pt?` style="--pc:${PAIRS[g].c}"`:''}>${pt?ANTS:''}<img alt="" src="${SRC[u.spr]}"><span class="nm">${u.name}</span>${pt?`<span class="pe">${PAIRS[g].t==='both'?'공·체':PAIRS[g].t==='atk'?'공격':'체력'} +${pairPct(PAIRS[g],pt)}%</span>`:''}</div>`:`<div class="slot"><span class="empty">빈 자리</span></div>`; }
   row.innerHTML=h;
   row.querySelectorAll('.slot.filled').forEach(s=>s.addEventListener('click',()=>{S.party=S.party.filter(x=>x!==s.dataset.u);save();renderPartyRow();syncRoster();}));
-  let ps=''; const nSet=[...sets].filter(([g,ids])=>ids.length>1).length; [...sets].filter(([g,ids])=>ids.length>1).sort((a,b)=>b[1].length-a[1].length).forEach(([g,ids])=>{ const p=PAIRS[g],t=pairTier(ids.length); ps+=`<span class="pchip" style="--pc:${p.c}">${ANTS}<b>${p.n} ${ids.length}</b> ${nSet>4?pairText(p,t).replace('공격·체력','공·체'):pairText(p,t)}${t<3&&nSet<=3?`<i>${t+2}마리면 +${pairPct(p,t+1)}%</i>`:''}</span>`; });
-  $('pair-strip').innerHTML=`<b class="pl">짝꿍효과</b><div class="pcs">${ps||'<span class="small">같은 묶음을 2마리 이상 넣으면 짝꿍이 된다</span>'}</div><span class="pn">전투에서 뽑아<br>함께 있을 때 발동</span>`;
+  let ps=''; const nSet=[...sets].filter(([g,ids])=>ids.length>1).length; [...sets].filter(([g,ids])=>ids.length>1).sort((a,b)=>b[1].length-a[1].length).forEach(([g,ids])=>{ const p=PAIRS[g],t=pairTier(ids.length); ps+=`<span class="pchip" style="--pc:${p.c}">${ANTS}<b>${p.n}</b> ${nSet>4?pairText(p,t).replace('공격·체력','공·체'):pairText(p,t)}</span>`; });
+  $('pair-strip').innerHTML=`<b class="pl">짝꿍효과</b><div class="pcs">${ps||'<span class="small">짝꿍 악어를 함께 넣으면 여기에 효과가 나온다</span>'}</div><span class="pn">전투에 함께 나와 있으면 적용된다<br>서로 다른 짝꿍이 많을수록 세진다</span>`;
   $('party-hint').innerHTML=`출전 ${S.party.length}/10 · XP ${S.xp} · 노란 버튼으로 레벨업(+10%)<br><span style="color:#9a9a9a">■기본</span> <span style="color:#1eaa3c">■스크린</span> <span style="color:#2a7fd4">■이벤트</span> <span style="color:#9b3fd8">■슈퍼</span> <span style="color:#d4a300">■특별</span> <span style="color:#ff7a00">■레어</span>`;
 }
 function syncRoster(){ const sets=pairSets(S.party); $('roster').querySelectorAll('.card').forEach(c=>{ const id=c.dataset.u,g=PAIR_OF[id],inn=S.party.includes(id); c.classList.toggle('in',inn); const mate=!inn&&S.owned.includes(id)&&g!=null&&sets.has(g); c.classList.toggle('mate',mate); if(g!=null)c.style.setProperty('--pc',PAIRS[g].c); if(mate&&!c.querySelector('.ants'))c.insertAdjacentHTML('afterbegin',ANTS); else if(!mate&&c.querySelector('.ants'))c.querySelector('.ants').remove(); }); }
@@ -1487,7 +1487,7 @@ function renderDex(){
   renderDexHead();
   let html=`<p class="notes"><b>3.0.</b> 도화지의 악어 ${UNITS.length}마리가 전부 들어왔다. 각자 생김새·공격·체력이 다르고, 처음에는 기본 친구 ${UNITS.filter(u=>START_TIERS.has(u.tier)).length}마리를 데리고 시작한다. 나머지는 캠프파이어에서 숯불로 만난다. 회색은 아직 못 만난 친구.</p>
   <div class="elemrule"><span class="tag elem-불">불</span>＞<span class="tag elem-나무">나무</span>＞<span class="tag elem-물">물</span>＞<span class="tag elem-돌">돌</span>＞<span class="tag elem-불">불</span><span class="small">상성이면 2배 · 불=화상, 물=둔화, 나무=묶기, 돌=기절</span></div>`;
-  html+=`<div class="tier"><h3>짝꿍효과 <span class="small">전투에서 같은 묶음이 함께 나와 있는 동안 · 2마리 +10%(둘 다면 +6%) · 3마리 +20%(+12%) · 4마리 +35%(+20%)</span></h3><div class="pairdex">${PAIRS.map(p=>`<div class="pd" style="--pc:${p.c}"><b>${p.n}</b><em>${p.t==='atk'?'공격':p.t==='hp'?'체력':'공격·체력'}</em><span>${p.m.map(id=>S.owned.includes(id)?`<u>${UBY[id].name}</u>`:UBY[id].name).join(' · ')}</span></div>`).join('')}</div></div>`;
+  html+=`<div class="tier"><h3>짝꿍효과 <span class="small">짝꿍끼리 전투에 함께 나와 있으면 적용된다. 서로 다른 짝꿍이 많을수록 세진다</span></h3><div class="pairdex">${PAIRS.map(p=>`<div class="pd" style="--pc:${p.c}"><b>${p.n}</b><em>${pairText(p,1).slice(0,-1)}~${pairPct(p,pairTier(p.m.length))}%</em><span>${p.m.map(id=>S.owned.includes(id)?`<u>${UBY[id].name}</u>`:UBY[id].name).join(' · ')}</span></div>`).join('')}</div></div>`;
   for(const t of TIER_ORDER){
     const us=UNITS.filter(u=>u.tier===t);
     html+=`<div class="tier"><h3>${t} <span class="small">${us.length}명${TIER_W[t]?` · 뽑기 ${TIER_W[t]}%`:' · 처음부터'}</span></h3><div class="dexgrid">`;
