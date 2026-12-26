@@ -64,11 +64,11 @@ p{margin:0;line-height:1.35}
 .gset{display:grid;grid-template-columns:150px 1fr 1fr 1fr;gap:12px;align-items:stretch;padding:10px 12px;border-radius:18px;border:2.5px dashed var(--line)}
 .gset .ghead{display:flex;flex-direction:column;justify-content:center;gap:4px}
 .gset .ghead h3{font-size:27px}
-.gset.new{border:2.5px solid #27507a;background:linear-gradient(100deg,#2c5f8d,#4a93a8 55%,#8cc79a)}
-.gset.new .ghead h3{color:#fff}.gset.new .ghead .small{color:#e3f2ee}
+.gset.new{border:3px solid #26231f;background:#8fbf5c}
+.gset.new .ghead h3{color:#26231f}.gset.new .ghead .small{color:#33421f}
 .diffcard{position:relative;height:122px;background:#fff;border:2.5px solid var(--ink);border-radius:18px 14px 20px 12px / 12px 20px 14px 18px;overflow:hidden;
   box-shadow:4px 4px 0 var(--line);padding:8px 10px 8px 12px;display:flex;flex-direction:row;align-items:center;gap:9px;cursor:pointer;text-align:left;font-size:17px}
-.gset.new .diffcard{border-color:#173a5c;box-shadow:0 5px 0 #173a5c;background:linear-gradient(#ffffff,#eaf4f2)}
+.gset.new .diffcard{border-color:#26231f;box-shadow:0 5px 0 #26231f;background:#fffaf0}
 .diffcard:active{transform:translate(2px,2px)}
 .diffcard b{font-family:var(--display);font-size:56px;line-height:1;flex:none}
 .diffcard>div{flex:1;min-width:0}
@@ -98,6 +98,7 @@ p{margin:0;line-height:1.35}
 /* map */
 #s-map .mapwrap{flex:none;height:232px;display:flex;align-items:center;justify-content:center}
 #s-map svg{width:100%;height:100%}
+#mapart{display:none}
 #s-map .topbar h2{font-size:34px}
 #map-subs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;flex:1;min-height:0;align-items:stretch}
 .charrow{display:flex;align-items:center;gap:10px}
@@ -386,7 +387,7 @@ p{margin:0;line-height:1.35}
   <section class="screen" id="s-map" hidden>
     <div class="topbar"><h2>지도실 <span class="small" id="map-diff"></span></h2><p class="small" id="map-round"></p><div class="wallet" id="wallet-map"></div><div class="row"><button class="btn ghost" data-go="s-party">편성</button><button class="btn ghost" data-go="s-main">메인화면</button></div></div>
     <div class="row" id="map-tabs" style="gap:10px;align-items:center"></div>
-    <div class="mapwrap"><svg id="mapsvg" viewBox="0 0 908 232" aria-label="스테이지 지도"></svg></div>
+    <div class="mapwrap"><canvas id="mapart" aria-hidden="true"></canvas><svg id="mapsvg" viewBox="0 0 908 232" aria-label="스테이지 지도"></svg></div>
     <div id="map-subs"></div>
     <p class="small" id="map-hint" style="font-size:16px">성을 누르면 1·2·3판이 나온다. 1판은 그 성 적만, 2판은 섞여서, 3판은 보스전.</p>
   </section>
@@ -1089,7 +1090,10 @@ function renderTitle(){
   $('title-save').textContent=any?`이어서 하기 · 코인 ${S.coins} · 친구 ${S.owned.length}명 · 최고 점수 ${S.stats.best}`:'새로 시작 · 기록은 이 기기에 자동 저장된다';
 }
 function renderDiff(){ setGfx(false); loadHd().then(ok=>{ if(ok){ $('di-n소').src=SRC1.frog_green; $('di-n중').src=SRC1.lion_m; $('di-n대').src=SRC1.dragonB; } }); newMode=false; $('diff-msg').textContent=''; for(const d of PKEYS){const p=S.prog[d]; const n=Object.values(p.stars).filter(x=>x>0).length; $('cl-'+d).textContent=`${p.max}챕터 · 점령 ${n}판 · ★${Object.values(p.stars).reduce((a,b)=>a+b,0)}`;}}
-function renderMain(){$('main-diff').textContent=`· ${dname()}${newMode?' (새 그래픽)':''}`;$('wallet-main').innerHTML=walletHtml();$('party-count').textContent=`출전 ${S.party.length}/10 · 친구 ${S.owned.length}명`;}
+// 새 그래픽 메인화면: 방마다 그 방 악어를 그려 넣는다. 그림이 다 읽힌 뒤 한 번만
+let tilesDone=false;
+function drawTiles(){ if(tilesDone||!HD)return; tilesDone=true; const I={}; Promise.all(['adventure','hiker','archer','sword','angry','croc_a','dragonB','worker','sad','sleepy','fire','money'].map(k=>IMG1[k]&&IMG1[k].decode?IMG1[k].decode().then(()=>{I[k]=IMG1[k];}).catch(()=>{}):0)).then(()=>{ I.pts=[[62,140],[182,74],[302,140],[422,74],[542,140],[662,74],[782,140],[862,60]]; I.st=castlesOf(1).map(i=>({scene:STAGES[i].scene,n:STAGES[i].n,open:true,q:1})); G2.tiles(I); }); }
+function renderMain(){ drawTiles();$('main-diff').textContent=`· ${dname()}${newMode?' (새 그래픽)':''}`;$('wallet-main').innerHTML=walletHtml();$('party-count').textContent=`출전 ${S.party.length}/10 · 친구 ${S.owned.length}명`;}
 
 // ---------- map ----------
 // a small pencil icon per stage, drawn in a 60×60 box centred on the node
@@ -1143,6 +1147,15 @@ function renderMap(){
       <text x="${x}" y="${y+82}" style="font-size:15px;fill:#d9a441">${stars?'★'+stars+'/9':(st.allBoss?'보스':st.elem||'')}</text>
       ${i===hereIdx?`<text class="here" x="${x}" y="${y-58}">▼ 현위치</text>`:''}</g>`;
   });
+  if(HD){ const info=idxs.map(i=>({scene:STAGES[i].scene,n:STAGES[i].n,open:nodeOpen(c,i,1),q:[1,2,3].filter(s=>nodeStars(c,i,s)>0).length/3})); G2.map($('mapart'),wv,info,pts);
+    html=idxs.map((i,k)=>{ const st=STAGES[i],[x,y]=pts[k],o=info[k],sel=i===mapSel,stars=[1,2,3].reduce((a,s)=>a+nodeStars(c,i,s),0), who=st.allBoss?BOSSES[st.boss].spr:ENEMY[st.enemy].spr, h=(sel?74:62)*(k===7?.86:1), lx=k===7?846:x, ly=k===7?y+30:y+38;
+      return `<g class="node${o.open?'':' locked'}${o.q>=1?' done':''}${sel?' sel':''}" data-i="${i}" tabindex="${o.open?0:-1}" role="button" aria-label="${st.n}번 성 ${st.name}"><circle class="hit" cx="${lx}" cy="${y}" r="46"/>
+        <ellipse class="base" cx="${lx}" cy="${y+18}" rx="${sel?38:30}" ry="${sel?10:7.5}"/>
+        <image href="${SRC[who]}" x="${lx-46}" y="${y+21-h}" width="92" height="${h}" preserveAspectRatio="xMidYMax meet"/>
+        ${o.q>=1?`<g class="flag" transform="translate(${lx+27} ${y+20})"><path d="M0 0V-46" /><path class="cloth" d="M0 -46L25 -37L0 -27Z"/></g>`:''}
+        <text class="lbl" x="${lx}" y="${ly}">${st.n}번 ${st.name}</text>
+        <text class="lbl st" x="${lx}" y="${ly+17}">${stars?'★'+stars+'/9':(st.allBoss?'보스':st.elem||'')}</text>
+        ${i===hereIdx?`<g class="now"><text class="here" x="${lx}" y="${Math.max(14,y+12-h)}">▼ 현위치</text></g>`:''}</g>`; }).join(''); }
   svg.innerHTML=html;
   svg.querySelectorAll('.node').forEach(n=>{
     const go=()=>{const i=+n.dataset.i; if(!nodeOpen(c,i,1)){$('map-hint').textContent=`${STAGES[i].n}번 성은 앞 성을 먼저 점령해야 열린다.`;return;} mapSel=i; renderMap();};
