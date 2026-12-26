@@ -116,3 +116,5 @@
 .hd #s-result.win{background:var(--hatch) 0 0/220px,repeating-conic-gradient(from 6deg at 50% 24%,#ffc52b 0 9deg,#ffb00f 9deg 18deg)}
 .hd .slot,.hd .card{overflow:visible}
 .hd #pair-strip{border-width:3px;border-radius:11px}
+
+.hd .dextabs button{border-width:3px;background-color:#e6e2cf}.hd .dextabs button[aria-selected=true]{background-color:var(--ink)}

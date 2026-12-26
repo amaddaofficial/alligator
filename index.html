@@ -193,7 +193,14 @@ p{margin:0;line-height:1.35}
 .ubtn.pair.live::after{content:"";position:absolute;inset:1px;border-radius:9px;pointer-events:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pc) 45%,#fff),inset 0 0 7px 1px color-mix(in srgb,var(--pc) 70%,#fff);opacity:.12;animation:shine 1.7s steps(9) infinite alternate;will-change:opacity}
 @keyframes shine{to{opacity:.55}}
 @media (prefers-reduced-motion:reduce){.ubtn.pair.live::after{animation:none;opacity:.35}}
-.pairdex{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.pd{border:1.6px dashed var(--pc);border-radius:9px;background:#fff;padding:6px 9px;font-size:13px;line-height:1.3}.pd b{font-family:var(--display);font-size:18px;margin-right:6px}.pd em{font-style:normal;color:var(--ink);background:color-mix(in srgb,var(--pc) 42%,#fff);border-radius:5px;padding:1px 5px;font-size:12px}.pd span{display:block;color:#8a8578}.pd u{text-decoration:none;color:var(--ink);font-weight:700}
+.dextabs{display:flex;gap:8px;padding:0 6px;margin-bottom:0}.dextabs button{font-family:var(--display);font-weight:700;font-size:22px;line-height:1;color:var(--pencil);background:#efebdd;border:2.5px solid var(--ink);border-radius:10px;padding:10px 24px;min-height:44px;cursor:pointer}
+.dextabs button[aria-selected=true]{background:var(--ink);color:#fffdf7}
+.psec h3{display:flex;align-items:center;gap:8px;font-size:25px;margin-bottom:7px}.psec h3 .small{font-weight:400}.psec+.psec{margin-top:8px}
+.pico{width:23px;height:23px;flex:none;display:block}
+.pairdex{display:flex;gap:9px;align-items:flex-start}.pcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:9px}
+.pd{position:relative;border-radius:11px;background:#fff var(--hatch,none);background-size:220px;padding:9px 10px 8px}.pd .ants{inset:2px;width:calc(100% - 4px)!important;height:calc(100% - 4px)!important}.pd .ants rect{stroke-width:1.7;stroke-dasharray:4 4;animation:none}
+.pdh{display:flex;align-items:center;gap:8px;margin:0 2px 5px}.pdh b{font-family:var(--display);font-size:22px;line-height:1}.pdh em{font-style:normal;font-weight:700;font-size:15px;line-height:1;background:color-mix(in srgb,var(--pc) 38%,#fff);border-radius:6px;padding:4px 7px}.pdh i{font-style:normal;font-size:14px;color:var(--pencil);margin-left:auto}
+.pdm{display:grid;grid-template-columns:repeat(5,1fr);gap:4px 3px}.pdm div{display:flex;flex-direction:column;align-items:center;min-width:0}.pdm img{width:100%;height:54px;object-fit:contain}.pdm span{font-size:13px;line-height:1.15;text-align:center;word-break:keep-all;letter-spacing:-.4px}.pdm .no img{filter:grayscale(1);opacity:.66}.pdm .no span{color:#767060}
 .roster{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:max-content;gap:8px;align-content:start;padding:4px 6px 4px 2px;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .roster .card{touch-action:pan-y}
 .lvb{touch-action:manipulation}
@@ -487,6 +494,8 @@ p{margin:0;line-height:1.35}
 .hd .slot,.hd .card{overflow:visible}
 .hd #pair-strip{border-width:3px;border-radius:11px}
 
+.hd .dextabs button{border-width:3px;background-color:#e6e2cf}.hd .dextabs button[aria-selected=true]{background-color:var(--ink)}
+
 </style>
 
 </head>
@@ -617,6 +626,7 @@ p{margin:0;line-height:1.35}
 
   <section class="screen" id="s-news" hidden>
     <div class="topbar"><h2>소식 · 악어 도감</h2><div class="dexhead" id="dexhead"></div><button class="btn ghost" id="news-back">돌아가기</button></div>
+    <div class="dextabs" role="tablist"><button role="tab" data-dex="tier">등급별</button><button role="tab" data-dex="pair">짝꿍별</button></div>
     <div class="dex" id="dex"></div>
   </section>
 
@@ -1375,15 +1385,15 @@ const PAIRS=[
  {n:'부엌',c:'#e8875a',t:'hp',m:'chef plate board rice drink straw bitter spaghetti'.split(' ')},
  {n:'달려라',c:'#e2475a',t:'atk',m:'car bike train fast runaway'.split(' ')},
  {n:'탐험대',c:'#b08a4a',t:'hp',m:'adventure hiker traveler mountain pyramid sphinx country'.split(' ')},
- {n:'신화',c:'#e9b820',t:'atk',m:'dragon yong goku god'.split(' ')},
+ {n:'신화',c:'#e9b820',t:'both',m:'dragon yong goku god'.split(' ')},
  {n:'오싹',c:'#5a4a60',t:'atk',m:'corpse monster reaper devil doom strong strongS burst tooth slow'.split(' ')},
  {n:'선물 가게',c:'#d8343a',t:'both',m:'santa rudolph shopping mall money deliver thief'.split(' ')},
- {n:'진짜 동물',c:'#8a6a3c',t:'atk',m:'pet white scorpion dino reality tail'.split(' ')},
+ {n:'진짜 동물',c:'#8a6a3c',t:'hp',m:'pet white scorpion dino reality tail'.split(' ')},
  {n:'화면 속',c:'#38b0a0',t:'both',m:'lens movie gamer pixel'.split(' ')},
- {n:'운동장',c:'#f08a3a',t:'both',m:'dodge bat jump spin shoe'.split(' ')},
+ {n:'운동장',c:'#f08a3a',t:'hp',m:'dodge bat jump spin shoe'.split(' ')},
  {n:'기분',c:'#f0a0b0',t:'both',m:'sad angry sleepy merong'.split(' ')},
  {n:'악어 가족',c:'#3f8a4a',t:'both',m:'croc basic other1 other2 other3 other4 colored'.split(' ')},
- {n:'크고 작고 길고',c:'#a0b050',t:'hp',m:'big huge small long long1 long2'.split(' ')},
+ {n:'크고 작고 길고',c:'#a0b050',t:'both',m:'big huge small long long1 long2'.split(' ')},
  {n:'버티기',c:'#7a8a9a',t:'hp',m:'tank pillow hide armor'.split(' ')},
  {n:'병원',c:'#60c0a0',t:'hp',m:'doctor life mask angel'.split(' ')},
  {n:'청소당번',c:'#90a8b8',t:'hp',m:'trash dust fan bath'.split(' ')},
@@ -1483,11 +1493,22 @@ function renderDexHead(){
   $('dexhead').innerHTML=`<span class="small">친구 ${r.owned}/${UNITS.filter(u=>!u.noGet).length} · 새 친구 10마리마다 숯불 1 · 슈퍼·레어·특별 등급 완성 숯불 3</span>${fire?`<button class="btn" id="dex-claim">보상 받기 (숯불 +${fire})</button>`:''}`;
   const b=$('dex-claim'); if(b)b.addEventListener('click',()=>{ const r=dexRewards(); S.charcoal+=r.milestone+r.tiers.length*3; S.dexClaimed+=r.milestone; S.tierClaimed.push(...r.tiers); save(); sfx('win'); vib([40,30,80]); renderDexHead(); });
 }
+let dexTab='tier';
+const PICO={atk:'<svg class="pico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5 19.6 8 10.6 17l-3.6-3.6 9-9z" fill="#f0a08c" stroke="#26231f" stroke-width="1.8" stroke-linejoin="round"/><path d="m4.6 12.6 6.8 6.8M7.6 16.4l-4 4" stroke="#26231f" stroke-width="2.6" stroke-linecap="round"/></svg>',
+ hp:'<svg class="pico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.6 3 12 3 8.7 3 5.900 5 4 7.400 4 9.400 4 11.200 5.200 12 7c.8-1.800 2.600-3 4.600-3C19 4 21 5.900 21 8.700c0 3.300-2 6.900-9 11.800z" fill="#e58a96" stroke="#26231f" stroke-width="1.8" stroke-linejoin="round"/></svg>'};
+const PSEC=[['atk','공격이 오르는 짝꿍',PICO.atk],['hp','체력이 오르는 짝꿍',PICO.hp],['both','공격과 체력이 다 오르는 짝꿍',PICO.atk+PICO.hp]];
+function pairPage(){
+  const has=id=>S.owned.includes(id);
+  const card=p=>`<div class="pd" style="--pc:${p.c}">${ANTS}<div class="pdh"><b>${p.n}</b><em>${pairText(p,1).slice(0,-1)}~${pairPct(p,pairTier(p.m.length))}%</em><i>${p.m.filter(has).length}/${p.m.length}</i></div><div class="pdm">${p.m.map(id=>`<div class="${has(id)?'':'no'}"><img alt="" src="${SRC[UBY[id].spr]}"><span>${UBY[id].name}</span></div>`).join('')}</div></div>`;
+  const cols=t=>{ const c=[[],[]],h=[0,0]; PAIRS.filter(p=>p.t===t).sort((a,b)=>(b.m.length>5)-(a.m.length>5)).forEach(p=>{ const i=h[1]<h[0]?1:0; c[i].push(p); h[i]+=p.m.length>5?1.75:1; }); return c.map(x=>`<div class="pcol">${x.map(card).join('')}</div>`).join(''); };   // 두 줄로 나눠 빈칸 없이 채운다
+  return `<p class="notes">짝꿍끼리 전투에 함께 나와 있으면 적용된다. 서로 다른 짝꿍이 많을수록 세진다. 흐린 그림은 아직 못 만난 친구.</p>`+PSEC.map(([t,title,ico])=>`<div class="psec"><h3>${ico}${title}</h3><div class="pairdex">${cols(t)}</div></div>`).join('');
+}
+document.querySelectorAll('.dextabs button').forEach(b=>b.addEventListener('click',()=>{ if(dexTab===b.dataset.dex)return; dexTab=b.dataset.dex; sfx('tap'); renderDex(); $('dex').scrollTop=0; }));
 function renderDex(){
-  renderDexHead();
+  renderDexHead(); document.querySelectorAll('.dextabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.dex===dexTab));
+  if(dexTab==='pair'){ $('dex').innerHTML=pairPage(); return; }
   let html=`<p class="notes"><b>3.0.</b> 도화지의 악어 ${UNITS.length}마리가 전부 들어왔다. 각자 생김새·공격·체력이 다르고, 처음에는 기본 친구 ${UNITS.filter(u=>START_TIERS.has(u.tier)).length}마리를 데리고 시작한다. 나머지는 캠프파이어에서 숯불로 만난다. 회색은 아직 못 만난 친구.</p>
   <div class="elemrule"><span class="tag elem-불">불</span>＞<span class="tag elem-나무">나무</span>＞<span class="tag elem-물">물</span>＞<span class="tag elem-돌">돌</span>＞<span class="tag elem-불">불</span><span class="small">상성이면 2배 · 불=화상, 물=둔화, 나무=묶기, 돌=기절</span></div>`;
-  html+=`<div class="tier"><h3>짝꿍효과 <span class="small">짝꿍끼리 전투에 함께 나와 있으면 적용된다. 서로 다른 짝꿍이 많을수록 세진다</span></h3><div class="pairdex">${PAIRS.map(p=>`<div class="pd" style="--pc:${p.c}"><b>${p.n}</b><em>${pairText(p,1).slice(0,-1)}~${pairPct(p,pairTier(p.m.length))}%</em><span>${p.m.map(id=>S.owned.includes(id)?`<u>${UBY[id].name}</u>`:UBY[id].name).join(' · ')}</span></div>`).join('')}</div></div>`;
   for(const t of TIER_ORDER){
     const us=UNITS.filter(u=>u.tier===t);
     html+=`<div class="tier"><h3>${t} <span class="small">${us.length}명${TIER_W[t]?` · 뽑기 ${TIER_W[t]}%`:' · 처음부터'}</span></h3><div class="dexgrid">`;
