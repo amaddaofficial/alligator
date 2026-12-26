@@ -108,7 +108,7 @@
 .hd #s-fire .center:has(.newone) .small{color:#26231f;font-weight:700}
 .hd #s-result.win>*:not(.conf){position:relative;z-index:1}
 /* 색연필 결을 메뉴 판에도 얹어 전투 배경과 한 재료로 보이게 한다 */
-.hd .topbar,.hd .tool,.hd .shopitem,.hd .stat,.hd .homebox,.hd .tg,.hd .btn,.hd .btn.go,.hd .btn.ghost,.hd .subbtn,.hd .subbtn.done,.hd .subbtn.boss,.hd .slot.filled,.hd .pick,.hd .arrow,.hd #map-tabs .charrow,.hd #map-hint,.hd #bar,.hd .ubtn,.hd .ubtn.wallet,.hd .key,.hd .key.act,.hd .key.sk,.hd #pair-strip,.hd #hud .money .pill,.hd .roster,.hd .dex,.hd .roster .card,.hd .dex .card,.hd .pd,.gset.new,.gset.new .diffcard{background-image:var(--hatch);background-size:220px}
+.hd .topbar,.hd .tool,.hd .shopitem,.hd .stat,.hd .homebox,.hd .tg,.hd .btn,.hd .btn.go,.hd .btn.ghost,.hd .subbtn,.hd .subbtn.done,.hd .subbtn.boss,.hd .slot.filled,.hd .pick,.hd .arrow,.hd #map-tabs .charrow,.hd #map-hint,.hd #bar,.hd .ubtn,.hd .ubtn.wallet,.hd .key,.hd .key.act,.hd .key.sk,.hd #pair-strip,.hd #hud .money .pill,.hd .roster,.hd .dex,.hd .roster .card,.hd .dex .card,.gset.new,.gset.new .diffcard{background-image:var(--hatch);background-size:220px}
 .hd .slot.pair{background-image:var(--hatch)!important}
 .hd #s-fire .center{background:var(--hatch) 0 0/220px,radial-gradient(circle at 50% 42%,#f0d3a4 0 17%,#e2c09a 17.3% 30%,#d3b297 30.3% 45%,#c3a792 45.3%)}
 .hd #s-fire .center:has(.newone){background:var(--hatch) 0 0/220px,repeating-conic-gradient(from 0deg at 50% 40%,#ff8f1f 0 10deg,#ffad2e 10deg 20deg)}
