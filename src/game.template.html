@@ -64,8 +64,8 @@ p{margin:0;line-height:1.35}
 .gset{display:grid;grid-template-columns:150px 1fr 1fr 1fr;gap:12px;align-items:stretch;padding:10px 12px;border-radius:18px;border:2.5px dashed var(--line)}
 .gset .ghead{display:flex;flex-direction:column;justify-content:center;gap:4px}
 .gset .ghead h3{font-size:27px}
-.gset.new{border:3px solid #26231f;background:#8fbf5c}
-.gset.new .ghead h3{color:#26231f}.gset.new .ghead .small{color:#33421f}
+.gset.new{border:3px solid #26231f;background:#a89c8a}
+.gset.new .ghead h3{color:#26231f}.gset.new .ghead .small{color:#37301f}
 .diffcard{position:relative;height:122px;background:#fff;border:2.5px solid var(--ink);border-radius:18px 14px 20px 12px / 12px 20px 14px 18px;overflow:hidden;
   box-shadow:4px 4px 0 var(--line);padding:8px 10px 8px 12px;display:flex;flex-direction:row;align-items:center;gap:9px;cursor:pointer;text-align:left;font-size:17px}
 .gset.new .diffcard{border-color:#26231f;box-shadow:0 5px 0 #26231f;background:#fffaf0}
@@ -2746,7 +2746,7 @@ document.addEventListener('fullscreenchange',refit);
 $('fs-btn').addEventListener('click',async()=>{ sfx('tap'); const ok=await goFullscreen(); $('fs-msg').textContent=ok?'전체화면·가로 고정했다. 나가려면 뒤로 가기.':(/iPhone|iPad/i.test(navigator.userAgent)?'아이폰 사파리는 전체화면이 안 된다. 세로로 들어도 화면은 가로로 돌아가고, 홈 화면에 추가하면 가로로 고정된다.':'이 브라우저는 전체화면을 막았다. 홈 화면에 추가하면 가로로 고정된다.'); });
 // 점검용 훅: 콘솔에서 __akeo.boss(2) 하면 3번 성 보스전으로 바로 간다
 applyOpt();
-window.__akeo={pat:n=>startPattern(n),skill:k=>useSkillKind(k),pats:()=>Object.keys(PAT),bosses:()=>BOSSES,skills:()=>SKILL_DEF,units:()=>UNITS,gfx:async(on)=>{ if(on)await loadHd(); newMode=!!on; setGfx(on); return HD; },boss:(i,d)=>{if(d)diff=d;cur=i;openPick();},battle:(i,d,sub)=>{if(d)diff=d;startBattle(i,sub||1);},node:(i,sub,d)=>{if(d)diff=d;startNode(i,sub);},state:()=>({B,BF,S}),bgm:()=>({name:seqName,rendered:Object.keys(BGM_BUF),live:!!seqTimer,playing:!!bgmSrc,buf:BGM_BUF[seqName]||null,ctx:AU.ctx}),hit:a=>hitBase(a),killBoss:()=>hitBoss(9999,BF.boss.x),
+window.__akeo={theme:(p,v)=>{ const st=document.getElementById('stage').style; for(const k in v)st.setProperty('--'+k,v[k]); st.setProperty('--menubg',`url(${G2.menuBg(p)})`); },pat:n=>startPattern(n),skill:k=>useSkillKind(k),pats:()=>Object.keys(PAT),bosses:()=>BOSSES,skills:()=>SKILL_DEF,units:()=>UNITS,gfx:async(on)=>{ if(on)await loadHd(); newMode=!!on; setGfx(on); return HD; },boss:(i,d)=>{if(d)diff=d;cur=i;openPick();},battle:(i,d,sub)=>{if(d)diff=d;startBattle(i,sub||1);},node:(i,sub,d)=>{if(d)diff=d;startNode(i,sub);},state:()=>({B,BF,S}),bgm:()=>({name:seqName,rendered:Object.keys(BGM_BUF),live:!!seqTimer,playing:!!bgmSrc,buf:BGM_BUF[seqName]||null,ctx:AU.ctx}),hit:a=>hitBase(a),killBoss:()=>hitBoss(9999,BF.boss.x),
   demo:(ids,en)=>{ B.allies=[];B.enemies=[];B.proj=[]; ids.forEach((id,k)=>{const u=UBY[id];const hw=u.h*ratioOf(u.spr,1.2)*0.5;B.allies.push({side:'a',def:u,style:styleOf(u),swing:0.22,lvm:1,x:90+k*96,y:GROUND,hp:1,max:1,face:-1,atk:0,hw,h:u.h,flash:0,lunge:0,hop:0,spinT:0,breathT:0,cyc:0,fade:1,pop:0,dvx:0,dvy:0,rot:0});}); (en||[]).forEach((id,k)=>{const d=ENEMY[id];const h=d.h;B.enemies.push({side:'e',def:d,x:120+k*110,y:GROUND,vy:0,falling:false,hp:1,max:1,atkP:1,face:1,atk:0,hw:h*ratioOf(d.spr,1.4)*0.5,h,flash:0,lunge:0,swing:0.22,dead:false,fade:1,burn:0,slow:0,root:0,stun:0,bob:0});}); B.stop=100; }};
 show('s-title');
 })();

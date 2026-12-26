@@ -1,6 +1,6 @@
-/* 새 그래픽(상·중·하) 화면 꾸밈 — #stage.hd 일 때만. 먹색 윤곽 + 악어 초록·겨자·혀 빨강, 푸른색은 쓰지 않는다 */
-#stage.hd{--ink:#26231f;--pencil:#665d4c;--line:#d8cba8;--paper:#f3ead2;--swamp:#2f9a62;
-  background:#86ab57 var(--menubg,none) center/cover no-repeat}
+/* 새 그래픽(상·중·하) 화면 꾸밈 — #stage.hd 일 때만. 먹색 윤곽 + 마른 진흙 바탕·도화지색 제목줄. 색은 방 그림과 지도가 낸다 */
+#stage.hd{--menu:#a89c8a;--bar:#f6efdf;--barink:#26231f;--barsub:#6a5f4c;--dock:#4d453b;--ink:#26231f;--pencil:#665d4c;--line:#d8cba8;--paper:#f3ead2;--swamp:#2f9a62;
+  background:var(--menu) var(--menubg,none) center/cover no-repeat}
 #stage.hd .screen{color:var(--ink)}
 .hd #s-battle,.hd #s-boss{background:#26231f}
 .hd .small{color:var(--pencil)}
@@ -33,7 +33,7 @@
 .hd .subbtn.boss{background:#ffc7ad;border-color:#26231f;box-shadow:0 5px 0 #26231f}
 .hd .subbtn.locked{box-shadow:none;opacity:.6}
 .hd .arrow{border-radius:10px;box-shadow:0 3px 0 var(--ink)}
-.hd #bar{background:#4c6b39;border-top:3px solid #26231f}
+.hd #bar{background:var(--dock);border-top:3px solid #26231f}
 .hd .ubtn{border-radius:10px;border-color:#26231f;background:#fffaf0;box-shadow:0 3px 0 #26231f}
 .hd .ubtn:active{transform:translateY(2px);box-shadow:0 1px 0 #26231f}
 .hd .ubtn .cost{color:#4d4537}
@@ -48,7 +48,7 @@
 .hd .key{border-radius:15px;border-color:#26231f;background:#fffaf0;box-shadow:0 5px 0 #26231f;opacity:.93}
 .hd .key.down{transform:translateY(4px);box-shadow:0 1px 0 #26231f;background:#ffe9a8}
 .hd .key.act{background:#f08a62}.hd .key.sk{background:#9ccb67}
-.hd #s-result{background:rgba(122,164,78,.96)}
+.hd #s-result{background:rgba(168,156,138,.96)}
 .hd #s-result h1{color:#fff;-webkit-text-stroke:9px #26231f;paint-order:stroke fill}
 .hd #s-result #res-sub,.hd #s-result .lifetime,.hd #s-result .credit{color:#26231f}
 .hd #s-result .rewards{background:rgba(255,255,255,.92);border-radius:11px;padding:4px 20px}
@@ -65,9 +65,9 @@
 .hd .tag,.hd .lvb,.hd .explore select,.hd .chtab,.hd .hint,.hd .newstamp,.hd .card.in::after{border-radius:7px}
 
 /* 윗줄은 악어 위턱: 아래로 이빨이 난다 */
-.hd .topbar{position:relative;background:#a9d073;border:3px solid var(--ink);border-radius:12px;padding:5px 14px;margin-bottom:5px}
+.hd .topbar{position:relative;background:var(--bar);border:3px solid var(--ink);border-radius:12px;padding:5px 14px;margin-bottom:5px}
 .hd .topbar::after{content:"";position:absolute;left:14px;right:14px;top:calc(100% - 1.5px);height:11px;pointer-events:none;z-index:2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='11'%3E%3Cpath d='M1.5 0L11 9L20.5 0' fill='%23fff' stroke='%2326231f' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E") repeat-x center top/22px 11px}
-.hd .topbar .small{color:#3b4a24}
+.hd .topbar{color:var(--barink)}.hd .topbar .small{color:var(--barsub)}
 /* 메인화면: 배치는 그대로, 방마다 그림 */
 .hd .tile{border-width:3.5px;border-radius:14px;box-shadow:0 5px 0 var(--ink);background:var(--art,#fffaf0) center top/100% 100% no-repeat}
 .hd .tile svg,.hd .tile img{display:none}
